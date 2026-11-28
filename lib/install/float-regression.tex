@@ -1,0 +1,149 @@
+% Synthetic source-owner regression. No consumer house style is loaded.
+\documentclass{article}
+\usepackage{xkeyval}
+\usepackage{hyperref}
+\usepackage{coco-floats}
+\usepackage{longtable}
+\newcounter{regressiontable}
+\newcounter{fallbackfigure}
+\setlength{\textheight}{300pt}
+\setlength{\textwidth}{340pt}
+\tpDeclareFloat{regression}{table}{lot}{}
+\tpDeclareFloat{bottomregression}{table}{lot}{%
+  \tpSetProperty{caption-top}{}%
+  \tpSetProperty{caption-bottom}{\tpUseComp{Caption}}%
+}
+\makeatletter
+\newcount\legacycalls
+\let\originallegacyanchor\hyper@@anchor
+\def\countedlegacyanchor#1#2{\global\advance\legacycalls\@ne\originallegacyanchor{#1}{#2}}
+\let\originalmakeanchor\tp@make@anchor
+\def\tp@make@anchor#1{\bgroup\let\hyper@@anchor\countedlegacyanchor\originalmakeanchor{#1}\egroup}
+\tpDeclareFloat{fallbackregression}{fallbackfigure}{lof}{%
+  % Branch simulation only: this is still a modern hyperref installation.
+  \tpSetProperty{before-float}{\let\Hy@MakeCurrentHrefAuto\@undefined}%
+}
+\makeatother
+\begin{document}
+Clickable references: \ref{long}, \ref{bottom}, \ref{parent}, \ref{childa}, \ref{childb}, \ref{fallback}.
+\clearpage
+\begin{regression}[float-pos=]\label{long}
+  \tpNumber{1}\tpCaption{LONGCAPTION}
+  \tpContent{%
+    % Isolate longtable's own counter from the outer CoCoTeX table.
+    \expandafter\let\csname c@table\expandafter\endcsname\csname c@regressiontable\endcsname
+    \def\theHtable{native-longtable.\arabic{table}}%
+    \begin{longtable}{ll}
+    HEADERLEFT & HEADERRIGHT\\\endhead
+ROW001 & CELL001\\
+ROW002 & CELL002\\
+ROW003 & CELL003\\
+ROW004 & CELL004\\
+ROW005 & CELL005\\
+ROW006 & CELL006\\
+ROW007 & CELL007\\
+ROW008 & CELL008\\
+ROW009 & CELL009\\
+ROW010 & CELL010\\
+ROW011 & CELL011\\
+ROW012 & CELL012\\
+ROW013 & CELL013\\
+ROW014 & CELL014\\
+ROW015 & CELL015\\
+ROW016 & CELL016\\
+ROW017 & CELL017\\
+ROW018 & CELL018\\
+ROW019 & CELL019\\
+ROW020 & CELL020\\
+ROW021 & CELL021\\
+ROW022 & CELL022\\
+ROW023 & CELL023\\
+ROW024 & CELL024\\
+ROW025 & CELL025\\
+ROW026 & CELL026\\
+ROW027 & CELL027\\
+ROW028 & CELL028\\
+ROW029 & CELL029\\
+ROW030 & CELL030\\
+ROW031 & CELL031\\
+ROW032 & CELL032\\
+ROW033 & CELL033\\
+ROW034 & CELL034\\
+ROW035 & CELL035\\
+ROW036 & CELL036\\
+ROW037 & CELL037\\
+ROW038 & CELL038\\
+ROW039 & CELL039\\
+ROW040 & CELL040\\
+ROW041 & CELL041\\
+ROW042 & CELL042\\
+ROW043 & CELL043\\
+ROW044 & CELL044\\
+ROW045 & CELL045\\
+ROW046 & CELL046\\
+ROW047 & CELL047\\
+ROW048 & CELL048\\
+ROW049 & CELL049\\
+ROW050 & CELL050\\
+ROW051 & CELL051\\
+ROW052 & CELL052\\
+ROW053 & CELL053\\
+ROW054 & CELL054\\
+ROW055 & CELL055\\
+ROW056 & CELL056\\
+ROW057 & CELL057\\
+ROW058 & CELL058\\
+ROW059 & CELL059\\
+ROW060 & CELL060\\
+ROW061 & CELL061\\
+ROW062 & CELL062\\
+ROW063 & CELL063\\
+ROW064 & CELL064\\
+ROW065 & CELL065\\
+ROW066 & CELL066\\
+ROW067 & CELL067\\
+ROW068 & CELL068\\
+ROW069 & CELL069\\
+ROW070 & CELL070\\
+ROW071 & CELL071\\
+ROW072 & CELL072\\
+ROW073 & CELL073\\
+ROW074 & CELL074\\
+ROW075 & CELL075\\
+ROW076 & CELL076\\
+ROW077 & CELL077\\
+ROW078 & CELL078\\
+ROW079 & CELL079\\
+ROW080 & CELL080\\
+
+    \end{longtable}}
+\end{regression}
+\clearpage
+\begin{bottomregression}[float-pos=]\label{bottom}
+  \tpNumber{2}\tpCaption{BOTTOMCAPTION}\tpContent{BOTTOMBODY}
+\end{bottomregression}
+\begin{tpFigure}[float-pos=,subfloat]\label{parent}
+  \tpNumber{3}\tpCaption{PARENTCAPTION}
+  \begin{tpSubFloat}
+    \tpNumber{3a}\tpCaption{CHILDCAPTIONA}\label{childa}\tpFig{\fbox{CHILDBODYA}}
+  \end{tpSubFloat}
+  \begin{tpSubFloat}
+    \tpNumber{3b}\tpCaption{CHILDCAPTIONB}\label{childb}\tpFig{\fbox{CHILDBODYB}}
+  \end{tpSubFloat}
+\end{tpFigure}
+\begin{regression}[float-pos=,nonumber]\label{absent}
+  \tpCaption{UNNUMBEREDCAPTION}\tpContent{UNNUMBEREDBODY}
+\end{regression}
+\begin{regression}[float-pos=,nolist]\label{unlisted}
+  \tpNumber{4}\tpCaption{UNLISTEDCAPTION}\tpContent{UNLISTEDBODY}
+\end{regression}
+\makeatletter
+\ifnum\legacycalls=0\else\errmessage{Modern anchors used legacy primitive}\fi
+\makeatother
+\begin{fallbackregression}[float-pos=]\label{fallback}
+  \tpNumber{5}\tpCaption{FALLBACKCAPTION}\tpContent{FALLBACKBODY}
+\end{fallbackregression}
+\makeatletter
+\ifnum\legacycalls=1\else\errmessage{Fallback must emit exactly one legacy anchor}\fi
+\makeatother
+\end{document}

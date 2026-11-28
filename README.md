@@ -108,6 +108,41 @@ stored inside the `build` folder.
 The generated `cocotex.cls` requires `kvoptions-patch` only on LaTeX
 formats older than `2020/10/01`.
 
+The float module emits one destination per numbered float or subfloat.
+Anchors and list writes precede float content, so a table that spans pages
+keeps its destination and list entry on its first page. Temporary list-writing
+definitions are scoped separately from content rendering. Placement and table
+page-breaking properties remain the responsibility of the consuming style.
+
+To check generation and float behavior, install Ruby/Bundler, TeX Live
+(`texlive-latex-extra` on Debian/Ubuntu), Python with `pypdf`, then run:
+
+```sh
+bash lib/install/check-docstrip.sh
+```
+
+This uses the normal `build.sh` Ruby/DocStrip path twice and checks the exact
+13-file output set, bytes and repeated-generation modes. The digest contract
+in `lib/install/generated.sha256` preserves the installed startup class and
+float correction; its other eleven outputs match the original 0.4.0 runtime
+at `transpect/xerif-latex` commit `ed41b568accfed686f30d3e0d83324e59c0235f9`.
+The class retains the previously maintained startup fix. The float digest
+`d38b4122248ed2487d176221d19428e517e84066dfe1ca8f3cc858d134bd8588`
+records the existing installed correction, independently of this generator.
+
+The synthetic source test loads the generated packages and checks PDF links,
+first-page list entries, an 80-row multipage table, caption sides, subfloats,
+unnumbered and unlisted controls. Its forced fallback branch runs on modern
+hyperref; it is not proof of compatibility with a historical engine or package.
+Consumer rendering and helper-bundle preservation require separate integration
+checks. Set `COCOTEX_TEST_OUTPUT` to a new absolute directory to retain all
+artifacts, including failed runs. For an offline check with cached gems, set
+`COCOTEX_BUNDLE_LOCAL=1`. No consumer runtime or helper files are
+replaced by this source check.
+
+Generated-file source-distribution notices remain in force; reproducible bytes
+do not resolve downstream distribution or modified-file naming terms.
+
 Run
 
 	./build.sh doc
