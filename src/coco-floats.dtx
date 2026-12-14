@@ -57,6 +57,7 @@
 \newbox  \tp@floatbox
 \newbox  \tp@subfltbox
 \newbox  \tp@calcfltbox
+\newbox  \tp@flt@metadata
 %    \end{macrocode}
 % Internal counters: \lstinline{\tpSubFloatCnt} counts the sub-floats
 % within a single float, \lstinline{\tp@int@flt@cnt} is the internal
@@ -534,7 +535,7 @@ Use \string\tpAddToType{<Type>}{#2}{<code>}\space to alter the #2 container!}
         \ifx\tp@is@subflt\relax
           \tp@store@sub@contentsline{#1}{\tp@captype}{\expandonce{\tp@listof@entry}}%
         \else
-          \tp@flt@addcontentsline{#1}{\tp@captype}{\expandonce{\tp@listof@entry}}%
+          \tp@flt@addcontentsline{#1}{\tp@captype}{\expandonce{\tp@listof@entry}}{\tp@flt@href}%
           \tp@restore@contentsline
         \fi
       \fi
@@ -556,7 +557,7 @@ Use \string\tpAddToType{<Type>}{#2}{<code>}\space to alter the #2 container!}
 %   after the list-of for the parent float has been processed.
 %    \begin{macrocode}
 \def\tp@store@sub@contentsline#1#2#3{%
-  \protected@xdef\tp@sub@contentsline@store{\expandonce{\tp@sub@contentsline@store}\noexpand\tp@flt@addcontentsline{#1}{#2}{#3}\relax}}
+  \protected@xdef\tp@sub@contentsline@store{\expandonce{\tp@sub@contentsline@store}\noexpand\tp@flt@addcontentsline{#1}{#2}{#3}{\tp@flt@href}\relax}}
 %    \end{macrocode}
 % \end{macro}
 % \begin{macro}{\tp@restore@contetnsline} restores and expands the
@@ -575,12 +576,15 @@ Use \string\tpAddToType{<Type>}{#2}{<code>}\space to alter the #2 container!}
 %   \item[\#1] extension of the list file
 %   \item[\#2] caption type; passed to the first argument of \LaTeX's \lstinline{\contentsline}
 %   \item[\#3] the entry itself; passed to the second argument of \LaTeX's \lstinline{\contentsline}
+%   \item[\#4] the float or sub-float destination, captured independently
+%     of \lstinline{\@currentHref} so deferred sub-float entries retain
+%     their own targets when the parent entry is written
 %   \end{description}
 %    \begin{macrocode}
-\def\tp@flt@addcontentsline#1#2#3{%
+\def\tp@flt@addcontentsline#1#2#3#4{%
   \protected@write\@auxout
     {\tpGobble}%
-    {\string\@writefile{#1}{\protect\tpContentsline{#2}{#3}{\thepage}{\@currentHref}\protected@file@percent}}\relax
+    {\string\@writefile{#1}{\protect\tpContentsline{#2}{#3}{\thepage}{#4}\protected@file@percent}}\relax
 }
 %    \end{macrocode}
 % \end{macro}
@@ -655,36 +659,34 @@ Use \string\tpAddToType{<Type>}{#2}{<code>}\space to alter the #2 container!}
 %    \end{macrocode}
 % \end{macro}
 %
-% The next two macros are a re-implementation of
-% \lstinline{hyperref}'s anchor mechanism to make labels work. If no
-% explicit label is given, the mechanism generates one, unique to each
-% (sub)float.
+% The following macros provide destinations for numbered (sub-)floats
+% and write labels only when a RefLabel Component is present.
 % \begin{macro}{\tp@make@anchors} iterates through the (sub-)floats of
-%   a \lstinline{float} Container instance and generates the anchor
-%   (and hidden label, if necessary) for each of them
+%   a \lstinline{float} Container instance and calls
+%   \lstinline{\tp@make@anchor} for each of them.
 %    \begin{macrocode}
 \def\tp@make@anchors{\@tempcnta\z@\tp@iterate{\@tempcnta}{\z@}{\tpSubFloatCnt}{\tp@make@anchor{\the\@tempcnta}}}
 %    \end{macrocode}
 % \end{macro}
 %
-% \begin{macro}{\tp@make@anchors} generates the anchor and label of a
+% \begin{macro}{\tp@make@anchor} generates the anchor and label of a
 %   single (sub-)float. \#1 is the value of the internal sub-float counter.
 %    \begin{macrocode}
+\def\tp@flt@href{\tp@captype.cocotex.\the\tp@int@flt@cnt.\the\tpSubFloatCnt}
 \def\tp@make@anchor#1{%
   \bgroup
     \tpSubFloatCnt#1\relax
-    \global\let\Hy@tempa\Hy@float@caption
     \expandafter\H@refstepcounter\expandafter{\tp@captype}%
-    \expandafter\hyper@makecurrent\expandafter{\tp@captype}%
     \tpIfComp{Number}
       {\protected@edef\@currentlabel{\tpUseComp{Number}}}
       {\letcs\@currentlabel{tp@\tp@cur@cont @number-\the\tpSubFloatCnt}}%
     \ifx\@currentlabel\@undefined\else
-      \ifx\Hy@MakeCurrentHrefAuto\@undefined\else
-        \Hy@MakeCurrentHrefAuto{\tp@captype}%
+      \xdef\@currentHref{\tp@flt@href}%
+      \ifx\Hy@MakeCurrentHrefAuto\@undefined
+        \expandafter\hyper@@anchor\expandafter{\@currentHref}{\relax}%
+      \else
         \Hy@raisedlink{\hyper@anchorstart{\@currentHref}\hyper@anchorend}%
       \fi
-      \expandafter\hyper@@anchor\expandafter{\@currentHref}{\relax}%
       \tpIfComp{RefLabel}
       {%\expandafter\let\expandafter\@currentlabel\csname tp@\tp@cur@cont @number-\the\tpSubFloatCnt\endcsname
        \edef\@tempa{\tpUseComp{RefLabel}}%
@@ -811,21 +813,53 @@ Use \string\tpAddToType{<Type>}{#2}{<code>}\space to alter the #2 container!}
     \let\tp@prefix\@empty
     \let\tp@is@subflt\@undefined
   \fi
+  \tp@flt@emit@metadata
   \tp@make@outer@caption{bottom}%
 }
 %    \end{macrocode}
 % \end{macro}
 % \begin{macro}{\tp@flt@compose}
 % This macro prints the entire float object.
+% Metadata must stay with retained rendering: for a nonfloating longtable
+% without a top caption, emission follows its initial page-break decision
+% and precedes its first header. \lstinline{\tp@flt@attach@metadata}
+% inserts emission at that boundary in \lstinline{\LT@start}.
+% The local \lstinline{\tpGobble} override prevents discarded caption
+% measurements from consuming metadata. The list writer has a separate
+% group so its temporary definitions cannot alter content rendering.
+% Regression coverage is in \texttt{lib/install/float-regression.tex}.
 %    \begin{macrocode}
 \def\tp@flt@compose{%
   \bgroup
     \hsize\tp@total@flt@width
+    \appto\tpGobble{\let\tp@flt@emit@metadata\relax}%
+    \setbox\tp@flt@metadata\vbox\bgroup
+      \tp@make@anchors%
+      \bgroup
+        \csname tp@make@listof@\tp@captype\endcsname{\tp@captype}% single float
+      \egroup
+    \egroup
+    \ifinner
+      \tp@flt@emit@metadata
+    \else
+      \everypar\expandafter{\the\everypar\ifinner\else\tp@flt@emit@metadata\fi}%
+      \ifx\LT@start\@undefined\else
+        \expandafter\tp@flt@attach@metadata\LT@start\@nil
+      \fi
+    \fi
     \tp@flt@process
-    \tp@make@anchors%
-    \csname tp@make@listof@\tp@captype\endcsname{\tp@captype}% single float
     \par
   \egroup}
+\def\tp@flt@emit@metadata{%
+  \ifvoid\tp@flt@metadata\else
+    \ifhmode
+      \smash{\raise\baselineskip\vbox{\unvbox\tp@flt@metadata}}%
+    \else
+      \unvbox\tp@flt@metadata\nobreak
+    \fi
+  \fi}
+\long\def\tp@flt@attach@metadata#1\ifvoid\LT@firsthead\copy#2\@nil{%
+  \def\LT@start{#1\tp@flt@emit@metadata\ifvoid\LT@firsthead\copy#2}}%
 
 %    \end{macrocode}
 % \end{macro}
@@ -1270,6 +1304,7 @@ Use \string\tpAddToType{<Type>}{#2}{<code>}\space to alter the #2 container!}
 \def\tpTableRender{%
   \tpGetTableContent
   \tpContent{\unvbox\tp@floatbox}%
+  \tp@flt@emit@metadata
   \tpUseComp{Content}%
   \par\if@tp@flt@break@capt\else\nopagebreak\fi
   \vskip\dp\strutbox

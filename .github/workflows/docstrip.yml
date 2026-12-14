@@ -25,6 +25,6 @@ jobs:
           done > "$sources"
           apt_sources=(-o "Dir::Etc::sourcelist=$sources" -o Dir::Etc::sourceparts=-)
           sudo apt-get "${apt_sources[@]}" update
-          sudo apt-get "${apt_sources[@]}" install -y --no-install-recommends texlive-latex-base
-      - name: Compare generated startup class
+          sudo apt-get "${apt_sources[@]}" install -y --no-install-recommends texlive-latex-extra python3-pypdf
+      - name: Check all generated files and float PDF behavior
         run: bash lib/install/check-docstrip.sh

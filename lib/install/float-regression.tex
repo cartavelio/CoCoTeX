@@ -1,0 +1,304 @@
+% Synthetic source-owner regression. No consumer house style is loaded.
+\documentclass{article}
+\usepackage{xkeyval}
+\usepackage{hyperref}
+\usepackage{coco-floats}
+\usepackage{longtable}
+\setlength{\textheight}{300pt}
+\setlength{\textwidth}{340pt}
+\tpDeclareFloat{regression}{table}{lot}{}
+\tpDeclareFloat{bottomregression}{table}{lot}{%
+  \tpSetProperty{caption-top}{}%
+  \tpSetProperty{caption-bottom}{\tpUseComp{Caption}}%
+}
+\makeatletter
+\newcount\legacycalls
+\let\originallegacyanchor\hyper@@anchor
+\def\countedlegacyanchor#1#2{\global\advance\legacycalls\@ne\originallegacyanchor{#1}{#2}}
+\let\originalmakeanchor\tp@make@anchor
+\def\tp@make@anchor#1{\bgroup\let\hyper@@anchor\countedlegacyanchor\originalmakeanchor{#1}\egroup}
+\tpDeclareFloat{fallbackregression}{figure}{lof}{%
+  % Branch simulation only: this is still a modern hyperref installation.
+  \tpSetProperty{before-float}{\let\Hy@MakeCurrentHrefAuto\@undefined}%
+}
+\tpDeclareFloat[bottomregression]{fallbackbottomregression}{table}{lot}{%
+  \tpSetProperty{before-float}{\let\Hy@MakeCurrentHrefAuto\@undefined}%
+}
+\tpDeclareFloat[tpFigure]{measuredtopfigure}{figure}{lof}{%
+  \tpSetProperty{caption-top}{\ifnum\tpSubFloatCnt>\z@\tpUseComp{Caption}\fi}%
+  \tpSetProperty{caption-bottom}{\ifnum\tpSubFloatCnt=\z@\tpUseComp{Caption}\fi}%
+}
+\tpDeclareFloat[tpFigure]{measuredbottomfigure}{figure}{lof}{%
+  \tpSetProperty{caption-top}{}%
+  \tpSetProperty{caption-bottom}{\tpUseComp{Caption}}%
+  \tpSetProperty{before-float}{\let\Hy@MakeCurrentHrefAuto\@undefined}%
+}
+\makeatother
+\newcommand{\NearTable}[1]{%
+  \begin{longtable}{lp{135pt}}
+  #1FIRSTHEADER & #1FIRSTRIGHT\\\endfirsthead
+  #1REPEATHEADER & #1REPEATRIGHT\\\endhead
+#1R001 & #1C001\rule{0pt}{50pt}\\
+#1R002 & #1C002\\
+#1R003 & #1C003\\
+#1R004 & #1C004\\
+#1R005 & #1C005\\
+#1R006 & #1C006\\
+#1R007 & #1C007\\
+#1R008 & #1C008\\
+#1R009 & #1C009\\
+#1R010 & #1C010\\
+#1R011 & #1C011\\
+#1R012 & #1C012\\
+#1R013 & #1C013\\
+#1R014 & #1C014\\
+#1R015 & #1C015\\
+#1R016 & #1C016\\
+#1R017 & #1C017\\
+#1R018 & #1C018\\
+#1R019 & #1C019\\
+#1R020 & #1C020\\
+#1R021 & #1C021\\
+#1R022 & #1C022\\
+#1R023 & #1C023\\
+#1R024 & #1C024\\
+#1R025 & #1C025\\
+#1R026 & #1C026\\
+#1R027 & #1C027\\
+#1R028 & #1C028\\
+#1R029 & #1C029\\
+#1R030 & #1C030\\
+#1R031 & #1C031\\
+#1R032 & #1C032\\
+#1R033 & #1C033\\
+#1R034 & #1C034\\
+#1R035 & #1C035\\
+#1R036 & #1C036\\
+#1R037 & #1C037\\
+#1R038 & #1C038\\
+#1R039 & #1C039\\
+#1R040 & #1C040\\
+#1R041 & #1C041\\
+#1R042 & #1C042\\
+#1R043 & #1C043\\
+#1R044 & #1C044\\
+#1R045 & #1C045\\
+#1R046 & #1C046\\
+#1R047 & #1C047\\
+#1R048 & #1C048\\
+#1R049 & #1C049\\
+#1R050 & #1C050\\
+#1R051 & #1C051\\
+#1R052 & #1C052\\
+#1R053 & #1C053\\
+#1R054 & #1C054\\
+#1R055 & #1C055\\
+#1R056 & #1C056\\
+#1R057 & #1C057\\
+#1R058 & #1C058\\
+#1R059 & #1C059\\
+#1R060 & #1C060\\
+#1R061 & #1C061\\
+#1R062 & #1C062\\
+#1R063 & #1C063\\
+#1R064 & #1C064\\
+#1R065 & #1C065\\
+#1R066 & #1C066\\
+#1R067 & #1C067\\
+#1R068 & #1C068\\
+#1R069 & #1C069\\
+#1R070 & #1C070\\
+#1R071 & #1C071\\
+#1R072 & #1C072\\
+#1R073 & #1C073\\
+#1R074 & #1C074\\
+#1R075 & #1C075\\
+#1R076 & #1C076\\
+#1R077 & #1C077\\
+#1R078 & #1C078\\
+#1R079 & #1C079\\
+#1R080 & #1C080\\
+  \end{longtable}%
+}
+\begin{document}
+Clickable references: \ref{long}, \ref{bottom}, \ref{parent}, \ref{childa}, \ref{childb}, \ref{fallback}, \ref{near-modern}, \ref{near-legacy}, \ref{floating}, \ref{native-a}, \ref{native-b}, \ref{native-c}, \ref{measured-top}, \ref{measured-top-a}, \ref{measured-top-b}, \ref{measured-bottom}, \ref{measured-bottom-a}, \ref{measured-bottom-b}.
+\clearpage
+\begin{regression}[float-pos=]\label{native-a}
+  \tpNumber{N1}\tpCaption{NATIVECAPTIONA}
+  \tpContent{\begin{longtable}{ll} NATIVEHEADERA & NATIVERIGHTA\\\endhead
+    NATIVEBODYA & NATIVECELLA\\\end{longtable}}
+\end{regression}
+\typeout{NATIVEACOUNTER=\arabic{table}}
+\clearpage
+\begin{regression}[float-pos=]\label{native-b}
+  \tpNumber{N2}\tpCaption{NATIVECAPTIONB}
+  \tpContent{\begin{longtable}{ll} NATIVEHEADERB & NATIVERIGHTB\\\endhead
+    NATIVEBODYB & NATIVECELLB\\\end{longtable}}
+\end{regression}
+\typeout{NATIVEBCOUNTER=\arabic{table}}
+\clearpage
+\begin{fallbackbottomregression}[float-pos=]\label{native-c}
+  \tpNumber{N3}\tpCaption{NATIVECAPTIONC}
+  \tpContent{\begin{longtable}{ll} NATIVEHEADERC & NATIVERIGHTC\\\endhead
+    NATIVEBODYC & NATIVECELLC\\\end{longtable}}
+\end{fallbackbottomregression}
+\typeout{NATIVECCOUNTER=\arabic{table}}
+\clearpage
+\begin{regression}[float-pos=]\label{long}
+  \tpNumber{1}\tpCaption{LONGCAPTION}
+  \tpContent{%
+    \begin{longtable}{ll}
+    HEADERLEFT & HEADERRIGHT\\\endhead
+ROW001 & CELL001\\
+ROW002 & CELL002\\
+ROW003 & CELL003\\
+ROW004 & CELL004\\
+ROW005 & CELL005\\
+ROW006 & CELL006\\
+ROW007 & CELL007\\
+ROW008 & CELL008\\
+ROW009 & CELL009\\
+ROW010 & CELL010\\
+ROW011 & CELL011\\
+ROW012 & CELL012\\
+ROW013 & CELL013\\
+ROW014 & CELL014\\
+ROW015 & CELL015\\
+ROW016 & CELL016\\
+ROW017 & CELL017\\
+ROW018 & CELL018\\
+ROW019 & CELL019\\
+ROW020 & CELL020\\
+ROW021 & CELL021\\
+ROW022 & CELL022\\
+ROW023 & CELL023\\
+ROW024 & CELL024\\
+ROW025 & CELL025\\
+ROW026 & CELL026\\
+ROW027 & CELL027\\
+ROW028 & CELL028\\
+ROW029 & CELL029\\
+ROW030 & CELL030\\
+ROW031 & CELL031\\
+ROW032 & CELL032\\
+ROW033 & CELL033\\
+ROW034 & CELL034\\
+ROW035 & CELL035\\
+ROW036 & CELL036\\
+ROW037 & CELL037\\
+ROW038 & CELL038\\
+ROW039 & CELL039\\
+ROW040 & CELL040\\
+ROW041 & CELL041\\
+ROW042 & CELL042\\
+ROW043 & CELL043\\
+ROW044 & CELL044\\
+ROW045 & CELL045\\
+ROW046 & CELL046\\
+ROW047 & CELL047\\
+ROW048 & CELL048\\
+ROW049 & CELL049\\
+ROW050 & CELL050\\
+ROW051 & CELL051\\
+ROW052 & CELL052\\
+ROW053 & CELL053\\
+ROW054 & CELL054\\
+ROW055 & CELL055\\
+ROW056 & CELL056\\
+ROW057 & CELL057\\
+ROW058 & CELL058\\
+ROW059 & CELL059\\
+ROW060 & CELL060\\
+ROW061 & CELL061\\
+ROW062 & CELL062\\
+ROW063 & CELL063\\
+ROW064 & CELL064\\
+ROW065 & CELL065\\
+ROW066 & CELL066\\
+ROW067 & CELL067\\
+ROW068 & CELL068\\
+ROW069 & CELL069\\
+ROW070 & CELL070\\
+ROW071 & CELL071\\
+ROW072 & CELL072\\
+ROW073 & CELL073\\
+ROW074 & CELL074\\
+ROW075 & CELL075\\
+ROW076 & CELL076\\
+ROW077 & CELL077\\
+ROW078 & CELL078\\
+ROW079 & CELL079\\
+ROW080 & CELL080\\
+
+    \end{longtable}}
+\end{regression}
+\clearpage
+\begin{bottomregression}[float-pos=]\label{bottom}
+  \tpNumber{2}\tpCaption{BOTTOMCAPTION}\tpContent{BOTTOMBODY}
+\end{bottomregression}
+\begin{tpFigure}[float-pos=,subfloat]\label{parent}
+  \tpNumber{3}\tpCaption{PARENTCAPTION}
+  \begin{tpSubFloat}
+    \tpNumber{3a}\tpCaption{CHILDCAPTIONA}\label{childa}\tpFig{\fbox{CHILDBODYA}}
+  \end{tpSubFloat}
+  \begin{tpSubFloat}
+    \tpNumber{3b}\tpCaption{CHILDCAPTIONB}\label{childb}\tpFig{\fbox{CHILDBODYB}}
+  \end{tpSubFloat}
+\end{tpFigure}
+\begin{regression}[float-pos=,nonumber]\label{absent}
+  \tpCaption{UNNUMBEREDCAPTION}\tpContent{UNNUMBEREDBODY}
+\end{regression}
+\begin{regression}[float-pos=,nolist]\label{unlisted}
+  \tpNumber{4}\tpCaption{UNLISTEDCAPTION}\tpContent{UNLISTEDBODY}
+\end{regression}
+\makeatletter
+\ifnum\legacycalls=1\else\errmessage{Modern anchors used legacy primitive}\fi
+\makeatother
+\begin{fallbackregression}[float-pos=]\label{fallback}
+  \tpNumber{5}\tpCaption{FALLBACKCAPTION}\tpContent{FALLBACKBODY}
+\end{fallbackregression}
+\makeatletter
+\ifnum\legacycalls=2\else\errmessage{Fallbacks must emit exactly two legacy anchors}\fi
+\makeatother
+\clearpage
+MODERNPRECEDING\par
+\vspace*{240pt}\par
+\begin{bottomregression}[float-pos=]\label{near-modern}
+  \tpNumber{6}\tpCaption{NEARMODERNCAPTION}\tpContent{\NearTable{MODERN}}
+\end{bottomregression}
+\clearpage
+LEGACYPRECEDING\par
+\vspace*{240pt}\par
+\begin{fallbackbottomregression}[float-pos=]\label{near-legacy}
+  \tpNumber{7}\tpCaption{NEARLEGACYCAPTION}\tpContent{\NearTable{LEGACY}}
+\end{fallbackbottomregression}
+\makeatletter
+\ifnum\legacycalls=3\else\errmessage{Fallbacks must emit exactly three legacy anchors}\fi
+\makeatother
+\begin{bottomregression}[float-pos=tp]\label{floating}
+  \tpNumber{8}\tpCaption{FLOATCAPTION}\tpContent{FLOATBODY}
+\end{bottomregression}
+\clearpage
+\begin{measuredtopfigure}[float-pos=,subfloat]\label{measured-top}
+  \tpNumber{T}\tpCaption{MTOPCAPTION}
+  \begin{tpSubFloat}
+    \tpNumber{Ta}\tpCaption{MTOPACAPTION}\label{measured-top-a}\tpFig{\fbox{MTOPABODY}}
+  \end{tpSubFloat}
+  \begin{tpSubFloat}
+    \tpNumber{Tb}\tpCaption{MTOPBCAPTION}\label{measured-top-b}\tpFig{\fbox{MTOPBBODY}}
+  \end{tpSubFloat}
+\end{measuredtopfigure}
+\clearpage
+\begin{measuredbottomfigure}[float-pos=,subfloat]\label{measured-bottom}
+  \tpNumber{B}\tpCaption{MBOTCAPTION}
+  \begin{tpSubFloat}
+    \tpNumber{Ba}\tpCaption{MBOTACAPTION}\label{measured-bottom-a}\tpFig{\fbox{MBOTABODY}}
+  \end{tpSubFloat}
+  \begin{tpSubFloat}
+    \tpNumber{Bb}\tpCaption{MBOTBCAPTION}\label{measured-bottom-b}\tpFig{\fbox{MBOTBBODY}}
+  \end{tpSubFloat}
+\end{measuredbottomfigure}
+\makeatletter
+\ifnum\legacycalls=6\else\errmessage{Fallbacks must emit exactly six legacy anchors}\fi
+\makeatother
+\end{document}

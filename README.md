@@ -108,6 +108,48 @@ stored inside the `build` folder.
 The generated `cocotex.cls` requires `kvoptions-patch` only on LaTeX
 formats older than `2020/10/01`.
 
+The float module emits one destination per numbered float or subfloat, using
+a CoCoTeX namespace independent of native table and figure counter values.
+Destinations, labels and list writes are composed together and attached to
+rendered material. For nonfloating longtables without a top caption, they
+follow the initial page-break decision and precede the first header. Each label
+and list entry uses its float or subfloat destination. For the composition
+invariants, see the source documentation for `\tp@flt@compose` in
+[`src/coco-floats.dtx`](src/coco-floats.dtx).
+Placement and table page-breaking properties remain the responsibility of the
+consuming style.
+
+To check generation and float behavior, install Ruby/Bundler, TeX Live
+(`texlive-latex-extra` on Debian/Ubuntu), Python with `pypdf`, then run:
+
+```sh
+bash lib/install/check-docstrip.sh
+```
+
+This uses the normal `build.sh` Ruby/DocStrip path twice and checks the exact
+13-file output set, bytes and repeated-generation modes. The digest contract
+in [`lib/install/generated.sha256`](lib/install/generated.sha256) pins the
+maintained startup class and source-owned float corrections; its other eleven
+outputs match the original 0.4.0 runtime
+at `transpect/xerif-latex` commit `ed41b568accfed686f30d3e0d83324e59c0235f9`.
+
+The synthetic source test loads the generated packages and checks PDF links,
+first-page labels and list entries, three 80-row multipage tables, caption sides,
+floating and nonfloating objects, top and bottom subcaptions without an outer
+top caption, ordinary shared longtable counters, unnumbered and unlisted controls.
+Near-full-page bottom-caption tables must move
+their first headers and rows to the next page, taking destinations and page
+records with them in both modern and simulated fallback branches.
+Its forced fallback branch runs on modern hyperref; it is not proof of compatibility with a historical engine or package.
+Consumer rendering and helper-bundle preservation require separate integration
+checks. Set `COCOTEX_TEST_OUTPUT` to a new absolute directory to retain all
+artifacts, including failed runs. For an offline check with cached gems, set
+`COCOTEX_BUNDLE_LOCAL=1`. No consumer runtime or helper files are
+replaced by this source check.
+
+Generated-file source-distribution notices remain in force; reproducible bytes
+do not resolve downstream distribution or modified-file naming terms.
+
 Run
 
 	./build.sh doc
