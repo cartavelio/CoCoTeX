@@ -6,6 +6,7 @@
 \usepackage{longtable}
 \newcounter{regressiontable}
 \newcounter{fallbackfigure}
+\newcounter{fallbacktable}
 \setlength{\textheight}{300pt}
 \setlength{\textwidth}{340pt}
 \tpDeclareFloat{regression}{table}{lot}{}
@@ -23,9 +24,100 @@
   % Branch simulation only: this is still a modern hyperref installation.
   \tpSetProperty{before-float}{\let\Hy@MakeCurrentHrefAuto\@undefined}%
 }
+\tpDeclareFloat[bottomregression]{fallbackbottomregression}{fallbacktable}{lot}{%
+  \tpSetProperty{before-float}{\let\Hy@MakeCurrentHrefAuto\@undefined}%
+}
 \makeatother
+\newcommand{\NearTable}[1]{%
+  \expandafter\let\csname c@table\expandafter\endcsname\csname c@regressiontable\endcsname
+  \def\theHtable{native-near.#1.\arabic{table}}%
+  \begin{longtable}{lp{135pt}}
+  #1FIRSTHEADER & #1FIRSTRIGHT\\\endfirsthead
+  #1REPEATHEADER & #1REPEATRIGHT\\\endhead
+#1R001 & #1C001\rule{0pt}{50pt}\\
+#1R002 & #1C002\\
+#1R003 & #1C003\\
+#1R004 & #1C004\\
+#1R005 & #1C005\\
+#1R006 & #1C006\\
+#1R007 & #1C007\\
+#1R008 & #1C008\\
+#1R009 & #1C009\\
+#1R010 & #1C010\\
+#1R011 & #1C011\\
+#1R012 & #1C012\\
+#1R013 & #1C013\\
+#1R014 & #1C014\\
+#1R015 & #1C015\\
+#1R016 & #1C016\\
+#1R017 & #1C017\\
+#1R018 & #1C018\\
+#1R019 & #1C019\\
+#1R020 & #1C020\\
+#1R021 & #1C021\\
+#1R022 & #1C022\\
+#1R023 & #1C023\\
+#1R024 & #1C024\\
+#1R025 & #1C025\\
+#1R026 & #1C026\\
+#1R027 & #1C027\\
+#1R028 & #1C028\\
+#1R029 & #1C029\\
+#1R030 & #1C030\\
+#1R031 & #1C031\\
+#1R032 & #1C032\\
+#1R033 & #1C033\\
+#1R034 & #1C034\\
+#1R035 & #1C035\\
+#1R036 & #1C036\\
+#1R037 & #1C037\\
+#1R038 & #1C038\\
+#1R039 & #1C039\\
+#1R040 & #1C040\\
+#1R041 & #1C041\\
+#1R042 & #1C042\\
+#1R043 & #1C043\\
+#1R044 & #1C044\\
+#1R045 & #1C045\\
+#1R046 & #1C046\\
+#1R047 & #1C047\\
+#1R048 & #1C048\\
+#1R049 & #1C049\\
+#1R050 & #1C050\\
+#1R051 & #1C051\\
+#1R052 & #1C052\\
+#1R053 & #1C053\\
+#1R054 & #1C054\\
+#1R055 & #1C055\\
+#1R056 & #1C056\\
+#1R057 & #1C057\\
+#1R058 & #1C058\\
+#1R059 & #1C059\\
+#1R060 & #1C060\\
+#1R061 & #1C061\\
+#1R062 & #1C062\\
+#1R063 & #1C063\\
+#1R064 & #1C064\\
+#1R065 & #1C065\\
+#1R066 & #1C066\\
+#1R067 & #1C067\\
+#1R068 & #1C068\\
+#1R069 & #1C069\\
+#1R070 & #1C070\\
+#1R071 & #1C071\\
+#1R072 & #1C072\\
+#1R073 & #1C073\\
+#1R074 & #1C074\\
+#1R075 & #1C075\\
+#1R076 & #1C076\\
+#1R077 & #1C077\\
+#1R078 & #1C078\\
+#1R079 & #1C079\\
+#1R080 & #1C080\\
+  \end{longtable}%
+}
 \begin{document}
-Clickable references: \ref{long}, \ref{bottom}, \ref{parent}, \ref{childa}, \ref{childb}, \ref{fallback}.
+Clickable references: \ref{long}, \ref{bottom}, \ref{parent}, \ref{childa}, \ref{childb}, \ref{fallback}, \ref{near-modern}, \ref{near-legacy}, \ref{floating}.
 \clearpage
 \begin{regression}[float-pos=]\label{long}
   \tpNumber{1}\tpCaption{LONGCAPTION}
@@ -146,4 +238,23 @@ ROW080 & CELL080\\
 \makeatletter
 \ifnum\legacycalls=1\else\errmessage{Fallback must emit exactly one legacy anchor}\fi
 \makeatother
+\clearpage
+MODERNPRECEDING\par
+\vspace*{240pt}\par
+\begin{bottomregression}[float-pos=]\label{near-modern}
+  \tpNumber{6}\tpCaption{NEARMODERNCAPTION}\tpContent{\NearTable{MODERN}}
+\end{bottomregression}
+\clearpage
+LEGACYPRECEDING\par
+\vspace*{240pt}\par
+\begin{fallbackbottomregression}[float-pos=]\label{near-legacy}
+  \tpNumber{7}\tpCaption{NEARLEGACYCAPTION}\tpContent{\NearTable{LEGACY}}
+\end{fallbackbottomregression}
+\makeatletter
+\ifnum\legacycalls=2\else\errmessage{Fallbacks must emit exactly two legacy anchors}\fi
+\makeatother
+\begin{bottomregression}[float-pos=tp]\label{floating}
+  \tpNumber{8}\tpCaption{FLOATCAPTION}\tpContent{FLOATBODY}
+\end{bottomregression}
+\clearpage
 \end{document}

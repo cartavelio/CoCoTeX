@@ -109,10 +109,10 @@ The generated `cocotex.cls` requires `kvoptions-patch` only on LaTeX
 formats older than `2020/10/01`.
 
 The float module emits one destination per numbered float or subfloat.
-Anchors and list writes precede float content, so a table that spans pages
-keeps its destination and list entry on its first page. Temporary list-writing
-definitions are scoped separately from content rendering. Placement and table
-page-breaking properties remain the responsibility of the consuming style.
+Destinations, labels and list writes are composed together and attached to
+rendered material. For nonfloating longtables without a top caption, they
+follow the initial page-break decision and precede the first header. Temporary list-writing definitions are scoped separately
+from content rendering. Placement and table page-breaking properties remain the responsibility of the consuming style.
 
 To check generation and float behavior, install Ruby/Bundler, TeX Live
 (`texlive-latex-extra` on Debian/Ubuntu), Python with `pypdf`, then run:
@@ -128,12 +128,17 @@ float correction; its other eleven outputs match the original 0.4.0 runtime
 at `transpect/xerif-latex` commit `ed41b568accfed686f30d3e0d83324e59c0235f9`.
 The class retains the previously maintained startup fix. The float digest
 `d38b4122248ed2487d176221d19428e517e84066dfe1ca8f3cc858d134bd8588`
-records the existing installed correction, independently of this generator.
+records the historical installed correction, independently of this generator.
+The current float digest includes the source-owned expansion that binds metadata
+to a longtable after its initial page-break decision; it therefore differs from
+that historical baseline. The other twelve output digests remain unchanged.
 
 The synthetic source test loads the generated packages and checks PDF links,
-first-page list entries, an 80-row multipage table, caption sides, subfloats,
-unnumbered and unlisted controls. Its forced fallback branch runs on modern
-hyperref; it is not proof of compatibility with a historical engine or package.
+first-page labels and list entries, three 80-row multipage tables, caption sides,
+floating and nonfloating objects, subfloats, unnumbered and unlisted controls. Near-full-page bottom-caption tables must move
+their first headers and rows to the next page, taking destinations and page
+records with them in both modern and simulated fallback branches.
+Its forced fallback branch runs on modern hyperref; it is not proof of compatibility with a historical engine or package.
 Consumer rendering and helper-bundle preservation require separate integration
 checks. Set `COCOTEX_TEST_OUTPUT` to a new absolute directory to retain all
 artifacts, including failed runs. For an offline check with cached gems, set

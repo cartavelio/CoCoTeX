@@ -57,6 +57,7 @@
 \newbox  \tp@floatbox
 \newbox  \tp@subfltbox
 \newbox  \tp@calcfltbox
+\newbox  \tp@flt@metadata
 %    \end{macrocode}
 % Internal counters: \lstinline{\tpSubFloatCnt} counts the sub-floats
 % within a single float, \lstinline{\tp@int@flt@cnt} is the internal
@@ -812,6 +813,7 @@ Use \string\tpAddToType{<Type>}{#2}{<code>}\space to alter the #2 container!}
     \let\tp@prefix\@empty
     \let\tp@is@subflt\@undefined
   \fi
+  \tp@flt@emit@metadata
   \tp@make@outer@caption{bottom}%
 }
 %    \end{macrocode}
@@ -822,13 +824,34 @@ Use \string\tpAddToType{<Type>}{#2}{<code>}\space to alter the #2 container!}
 \def\tp@flt@compose{%
   \bgroup
     \hsize\tp@total@flt@width
-    \tp@make@anchors%
-    \bgroup
-      \csname tp@make@listof@\tp@captype\endcsname{\tp@captype}% single float
+    \setbox\tp@flt@metadata\vbox\bgroup
+      \tp@make@anchors%
+      \bgroup
+        \csname tp@make@listof@\tp@captype\endcsname{\tp@captype}% single float
+      \egroup
     \egroup
+    \ifinner
+      \tp@flt@emit@metadata
+    \else
+      \everypar\expandafter{\the\everypar\ifinner\else\tp@flt@emit@metadata\fi}%
+      \ifx\LT@start\@undefined\else
+        \patchcmd\LT@start
+          {\ifvoid\LT@firsthead\copy}
+          {\tp@flt@emit@metadata\ifvoid\LT@firsthead\copy}
+          {}{\PackageError{coco-floats}{Cannot attach float metadata to longtable}{Unsupported longtable startup definition.}}%
+      \fi
+    \fi
     \tp@flt@process
     \par
   \egroup}
+\def\tp@flt@emit@metadata{%
+  \ifvoid\tp@flt@metadata\else
+    \ifhmode
+      \smash{\raise\baselineskip\vbox{\unvbox\tp@flt@metadata}}%
+    \else
+      \unvbox\tp@flt@metadata\nobreak
+    \fi
+  \fi}
 
 %    \end{macrocode}
 % \end{macro}
@@ -1273,6 +1296,7 @@ Use \string\tpAddToType{<Type>}{#2}{<code>}\space to alter the #2 container!}
 \def\tpTableRender{%
   \tpGetTableContent
   \tpContent{\unvbox\tp@floatbox}%
+  \tp@flt@emit@metadata
   \tpUseComp{Content}%
   \par\if@tp@flt@break@capt\else\nopagebreak\fi
   \vskip\dp\strutbox

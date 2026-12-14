@@ -64,19 +64,35 @@ links = [a.get_object() for page in pdf.pages for a in page.get('/Annots', [])]
 link_targets = [str(a.get('/Dest', a.get('/A', {}).get('/D', ''))) for a in links]
 for name, token in [('long', 'LONGCAPTION'), ('bottom', 'BOTTOMBODY'),
                     ('parent', 'PARENTCAPTION'), ('childa', 'CHILDCAPTIONA'),
-                    ('childb', 'CHILDCAPTIONB'), ('fallback', 'FALLBACKCAPTION')]:
+                    ('childb', 'CHILDCAPTIONB'), ('fallback', 'FALLBACKCAPTION'),
+                    ('near-modern', 'MODERNR001'), ('near-legacy', 'LEGACYR001'),
+                    ('floating', 'FLOATBODY')]:
     fields = labels[name]
     href = fields[3]
+    assert fields[1] == str(page_of(token)), ('label page', name, fields)
     assert href in destinations, (name, href)
     assert href in link_targets, ('missing clickable annotation', name)
     assert pdf.get_destination_page_number(destinations[href]) + 1 == page_of(token), name
-    matching = [v for k, v in entries.items() if token in k]
     # BOTTOMBODY is content; its corresponding list entry contains BOTTOMCAPTION.
-    if name == 'bottom':
-        matching = [v for k, v in entries.items() if 'BOTTOMCAPTION' in k]
+    caption = {'bottom': 'BOTTOMCAPTION', 'near-modern': 'NEARMODERNCAPTION',
+               'near-legacy': 'NEARLEGACYCAPTION', 'floating': 'FLOATCAPTION'}.get(name, token)
+    matching = [v for k, v in entries.items() if caption in k]
     assert len(matching) == 1, (name, matching)
     assert int(matching[0][0]) == page_of(token), (name, matching)
+    if name in ('near-modern', 'near-legacy'):
+        assert matching[0][1] == href, ('list destination', name, matching)
 assert labels['long'][1] == str(page_of('ROW001'))
 assert 'absent' not in labels, 'unnumbered float unexpectedly became referencable'
 assert not any('UNLISTEDCAPTION' in k for k in entries), 'nolist ignored'
-print('Float PDF: unique modern/fallback destinations, six clickable references, first-page lists, captions/subfloats, 80 rows/cells and absent-number/nolist controls passed.')
+for prefix in ('MODERN', 'LEGACY'):
+    first = page_of(f'{prefix}R001')
+    last = page_of(f'{prefix}R080')
+    assert first == page_of(f'{prefix}PRECEDING') + 1, (prefix, 'initial break')
+    assert first == page_of(f'{prefix}FIRSTHEADER'), (prefix, 'first header')
+    assert last - first >= 2, (prefix, 'multipage content')
+    assert page_of(f'NEAR{prefix}CAPTION') == last, (prefix, 'bottom caption')
+    assert re.findall(prefix + r'R\d{3}', text) == [f'{prefix}R{i:03}' for i in range(1, 81)]
+    assert re.findall(prefix + r'C\d{3}', text) == [f'{prefix}C{i:03}' for i in range(1, 81)]
+    for number in range(first + 1, last + 1):
+        assert f'{prefix}REPEATHEADER' in re.sub(r'\s+', '', pages[number - 1]), (prefix, number)
+print('Float PDF: unique modern/fallback destinations, nine clickable references, first-page labels/lists, captions/subfloats, three 80-row tables including modern/fallback initial breaks and absent-number/nolist controls passed.')
