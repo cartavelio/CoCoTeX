@@ -835,10 +835,7 @@ Use \string\tpAddToType{<Type>}{#2}{<code>}\space to alter the #2 container!}
     \else
       \everypar\expandafter{\the\everypar\ifinner\else\tp@flt@emit@metadata\fi}%
       \ifx\LT@start\@undefined\else
-        \patchcmd\LT@start
-          {\ifvoid\LT@firsthead\copy}
-          {\tp@flt@emit@metadata\ifvoid\LT@firsthead\copy}
-          {}{\PackageError{coco-floats}{Cannot attach float metadata to longtable}{Unsupported longtable startup definition.}}%
+        \expandafter\tp@flt@attach@metadata\LT@start\@nil
       \fi
     \fi
     \tp@flt@process
@@ -852,6 +849,8 @@ Use \string\tpAddToType{<Type>}{#2}{<code>}\space to alter the #2 container!}
       \unvbox\tp@flt@metadata\nobreak
     \fi
   \fi}
+\long\def\tp@flt@attach@metadata#1\ifvoid\LT@firsthead\copy#2\@nil{%
+  \def\LT@start{#1\tp@flt@emit@metadata\ifvoid\LT@firsthead\copy#2}}%
 
 %    \end{macrocode}
 % \end{macro}
