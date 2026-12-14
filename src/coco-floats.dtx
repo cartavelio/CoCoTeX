@@ -535,7 +535,7 @@ Use \string\tpAddToType{<Type>}{#2}{<code>}\space to alter the #2 container!}
         \ifx\tp@is@subflt\relax
           \tp@store@sub@contentsline{#1}{\tp@captype}{\expandonce{\tp@listof@entry}}%
         \else
-          \tp@flt@addcontentsline{#1}{\tp@captype}{\expandonce{\tp@listof@entry}}%
+          \tp@flt@addcontentsline{#1}{\tp@captype}{\expandonce{\tp@listof@entry}}{\tp@flt@href}%
           \tp@restore@contentsline
         \fi
       \fi
@@ -557,7 +557,7 @@ Use \string\tpAddToType{<Type>}{#2}{<code>}\space to alter the #2 container!}
 %   after the list-of for the parent float has been processed.
 %    \begin{macrocode}
 \def\tp@store@sub@contentsline#1#2#3{%
-  \protected@xdef\tp@sub@contentsline@store{\expandonce{\tp@sub@contentsline@store}\noexpand\tp@flt@addcontentsline{#1}{#2}{#3}\relax}}
+  \protected@xdef\tp@sub@contentsline@store{\expandonce{\tp@sub@contentsline@store}\noexpand\tp@flt@addcontentsline{#1}{#2}{#3}{\tp@flt@href}\relax}}
 %    \end{macrocode}
 % \end{macro}
 % \begin{macro}{\tp@restore@contetnsline} restores and expands the
@@ -578,10 +578,10 @@ Use \string\tpAddToType{<Type>}{#2}{<code>}\space to alter the #2 container!}
 %   \item[\#3] the entry itself; passed to the second argument of \LaTeX's \lstinline{\contentsline}
 %   \end{description}
 %    \begin{macrocode}
-\def\tp@flt@addcontentsline#1#2#3{%
+\def\tp@flt@addcontentsline#1#2#3#4{%
   \protected@write\@auxout
     {\tpGobble}%
-    {\string\@writefile{#1}{\protect\tpContentsline{#2}{#3}{\thepage}{\@currentHref}\protected@file@percent}}\relax
+    {\string\@writefile{#1}{\protect\tpContentsline{#2}{#3}{\thepage}{#4}\protected@file@percent}}\relax
 }
 %    \end{macrocode}
 % \end{macro}
@@ -671,20 +671,19 @@ Use \string\tpAddToType{<Type>}{#2}{<code>}\space to alter the #2 container!}
 % \begin{macro}{\tp@make@anchors} generates the anchor and label of a
 %   single (sub-)float. \#1 is the value of the internal sub-float counter.
 %    \begin{macrocode}
+\def\tp@flt@href{\tp@captype.cocotex.\the\tp@int@flt@cnt.\the\tpSubFloatCnt}
 \def\tp@make@anchor#1{%
   \bgroup
     \tpSubFloatCnt#1\relax
-    \global\let\Hy@tempa\Hy@float@caption
     \expandafter\H@refstepcounter\expandafter{\tp@captype}%
-    \expandafter\hyper@makecurrent\expandafter{\tp@captype}%
     \tpIfComp{Number}
       {\protected@edef\@currentlabel{\tpUseComp{Number}}}
       {\letcs\@currentlabel{tp@\tp@cur@cont @number-\the\tpSubFloatCnt}}%
     \ifx\@currentlabel\@undefined\else
+      \xdef\@currentHref{\tp@flt@href}%
       \ifx\Hy@MakeCurrentHrefAuto\@undefined
         \expandafter\hyper@@anchor\expandafter{\@currentHref}{\relax}%
       \else
-        \Hy@MakeCurrentHrefAuto{\tp@captype}%
         \Hy@raisedlink{\hyper@anchorstart{\@currentHref}\hyper@anchorend}%
       \fi
       \tpIfComp{RefLabel}
@@ -824,6 +823,7 @@ Use \string\tpAddToType{<Type>}{#2}{<code>}\space to alter the #2 container!}
 \def\tp@flt@compose{%
   \bgroup
     \hsize\tp@total@flt@width
+    \appto\tpGobble{\let\tp@flt@emit@metadata\relax}%
     \setbox\tp@flt@metadata\vbox\bgroup
       \tp@make@anchors%
       \bgroup

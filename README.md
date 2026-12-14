@@ -108,11 +108,15 @@ stored inside the `build` folder.
 The generated `cocotex.cls` requires `kvoptions-patch` only on LaTeX
 formats older than `2020/10/01`.
 
-The float module emits one destination per numbered float or subfloat.
+The float module emits one destination per numbered float or subfloat, using
+a CoCoTeX namespace independent of native table and figure counter values.
 Destinations, labels and list writes are composed together and attached to
 rendered material. For nonfloating longtables without a top caption, they
-follow the initial page-break decision and precede the first header. Temporary list-writing definitions are scoped separately
-from content rendering. Placement and table page-breaking properties remain the responsibility of the consuming style.
+follow the initial page-break decision and precede the first header. Each label
+and list entry uses its float or subfloat destination. Temporary list-writing
+definitions are scoped separately from content rendering. Caption measurement suppresses metadata emission.
+Placement and table page-breaking properties remain the responsibility of the
+consuming style.
 
 To check generation and float behavior, install Ruby/Bundler, TeX Live
 (`texlive-latex-extra` on Debian/Ubuntu), Python with `pypdf`, then run:
@@ -131,11 +135,15 @@ The class retains the previously maintained startup fix. The float digest
 records the historical installed correction, independently of this generator.
 The current float digest includes the source-owned expansion that binds metadata
 to a longtable after its initial page-break decision; it therefore differs from
-that historical baseline. The other twelve output digests remain unchanged.
+that historical baseline. It also excludes metadata from discarded caption
+measurements and separates CoCoTeX destinations from native counter names.
+The other twelve output digests remain unchanged.
 
 The synthetic source test loads the generated packages and checks PDF links,
 first-page labels and list entries, three 80-row multipage tables, caption sides,
-floating and nonfloating objects, subfloats, unnumbered and unlisted controls. Near-full-page bottom-caption tables must move
+floating and nonfloating objects, top and bottom subcaptions without an outer
+top caption, ordinary shared longtable counters, unnumbered and unlisted controls.
+Near-full-page bottom-caption tables must move
 their first headers and rows to the next page, taking destinations and page
 records with them in both modern and simulated fallback branches.
 Its forced fallback branch runs on modern hyperref; it is not proof of compatibility with a historical engine or package.

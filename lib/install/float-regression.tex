@@ -4,9 +4,6 @@
 \usepackage{hyperref}
 \usepackage{coco-floats}
 \usepackage{longtable}
-\newcounter{regressiontable}
-\newcounter{fallbackfigure}
-\newcounter{fallbacktable}
 \setlength{\textheight}{300pt}
 \setlength{\textwidth}{340pt}
 \tpDeclareFloat{regression}{table}{lot}{}
@@ -20,17 +17,24 @@
 \def\countedlegacyanchor#1#2{\global\advance\legacycalls\@ne\originallegacyanchor{#1}{#2}}
 \let\originalmakeanchor\tp@make@anchor
 \def\tp@make@anchor#1{\bgroup\let\hyper@@anchor\countedlegacyanchor\originalmakeanchor{#1}\egroup}
-\tpDeclareFloat{fallbackregression}{fallbackfigure}{lof}{%
+\tpDeclareFloat{fallbackregression}{figure}{lof}{%
   % Branch simulation only: this is still a modern hyperref installation.
   \tpSetProperty{before-float}{\let\Hy@MakeCurrentHrefAuto\@undefined}%
 }
-\tpDeclareFloat[bottomregression]{fallbackbottomregression}{fallbacktable}{lot}{%
+\tpDeclareFloat[bottomregression]{fallbackbottomregression}{table}{lot}{%
+  \tpSetProperty{before-float}{\let\Hy@MakeCurrentHrefAuto\@undefined}%
+}
+\tpDeclareFloat[tpFigure]{measuredtopfigure}{figure}{lof}{%
+  \tpSetProperty{caption-top}{\ifnum\tpSubFloatCnt>\z@\tpUseComp{Caption}\fi}%
+  \tpSetProperty{caption-bottom}{\ifnum\tpSubFloatCnt=\z@\tpUseComp{Caption}\fi}%
+}
+\tpDeclareFloat[tpFigure]{measuredbottomfigure}{figure}{lof}{%
+  \tpSetProperty{caption-top}{}%
+  \tpSetProperty{caption-bottom}{\tpUseComp{Caption}}%
   \tpSetProperty{before-float}{\let\Hy@MakeCurrentHrefAuto\@undefined}%
 }
 \makeatother
 \newcommand{\NearTable}[1]{%
-  \expandafter\let\csname c@table\expandafter\endcsname\csname c@regressiontable\endcsname
-  \def\theHtable{native-near.#1.\arabic{table}}%
   \begin{longtable}{lp{135pt}}
   #1FIRSTHEADER & #1FIRSTRIGHT\\\endfirsthead
   #1REPEATHEADER & #1REPEATRIGHT\\\endhead
@@ -117,14 +121,32 @@
   \end{longtable}%
 }
 \begin{document}
-Clickable references: \ref{long}, \ref{bottom}, \ref{parent}, \ref{childa}, \ref{childb}, \ref{fallback}, \ref{near-modern}, \ref{near-legacy}, \ref{floating}.
+Clickable references: \ref{long}, \ref{bottom}, \ref{parent}, \ref{childa}, \ref{childb}, \ref{fallback}, \ref{near-modern}, \ref{near-legacy}, \ref{floating}, \ref{native-a}, \ref{native-b}, \ref{native-c}, \ref{measured-top}, \ref{measured-top-a}, \ref{measured-top-b}, \ref{measured-bottom}, \ref{measured-bottom-a}, \ref{measured-bottom-b}.
+\clearpage
+\begin{regression}[float-pos=]\label{native-a}
+  \tpNumber{N1}\tpCaption{NATIVECAPTIONA}
+  \tpContent{\begin{longtable}{ll} NATIVEHEADERA & NATIVERIGHTA\\\endhead
+    NATIVEBODYA & NATIVECELLA\\\end{longtable}}
+\end{regression}
+\typeout{NATIVEACOUNTER=\arabic{table}}
+\clearpage
+\begin{regression}[float-pos=]\label{native-b}
+  \tpNumber{N2}\tpCaption{NATIVECAPTIONB}
+  \tpContent{\begin{longtable}{ll} NATIVEHEADERB & NATIVERIGHTB\\\endhead
+    NATIVEBODYB & NATIVECELLB\\\end{longtable}}
+\end{regression}
+\typeout{NATIVEBCOUNTER=\arabic{table}}
+\clearpage
+\begin{fallbackbottomregression}[float-pos=]\label{native-c}
+  \tpNumber{N3}\tpCaption{NATIVECAPTIONC}
+  \tpContent{\begin{longtable}{ll} NATIVEHEADERC & NATIVERIGHTC\\\endhead
+    NATIVEBODYC & NATIVECELLC\\\end{longtable}}
+\end{fallbackbottomregression}
+\typeout{NATIVECCOUNTER=\arabic{table}}
 \clearpage
 \begin{regression}[float-pos=]\label{long}
   \tpNumber{1}\tpCaption{LONGCAPTION}
   \tpContent{%
-    % Isolate longtable's own counter from the outer CoCoTeX table.
-    \expandafter\let\csname c@table\expandafter\endcsname\csname c@regressiontable\endcsname
-    \def\theHtable{native-longtable.\arabic{table}}%
     \begin{longtable}{ll}
     HEADERLEFT & HEADERRIGHT\\\endhead
 ROW001 & CELL001\\
@@ -230,13 +252,13 @@ ROW080 & CELL080\\
   \tpNumber{4}\tpCaption{UNLISTEDCAPTION}\tpContent{UNLISTEDBODY}
 \end{regression}
 \makeatletter
-\ifnum\legacycalls=0\else\errmessage{Modern anchors used legacy primitive}\fi
+\ifnum\legacycalls=1\else\errmessage{Modern anchors used legacy primitive}\fi
 \makeatother
 \begin{fallbackregression}[float-pos=]\label{fallback}
   \tpNumber{5}\tpCaption{FALLBACKCAPTION}\tpContent{FALLBACKBODY}
 \end{fallbackregression}
 \makeatletter
-\ifnum\legacycalls=1\else\errmessage{Fallback must emit exactly one legacy anchor}\fi
+\ifnum\legacycalls=2\else\errmessage{Fallbacks must emit exactly two legacy anchors}\fi
 \makeatother
 \clearpage
 MODERNPRECEDING\par
@@ -251,10 +273,32 @@ LEGACYPRECEDING\par
   \tpNumber{7}\tpCaption{NEARLEGACYCAPTION}\tpContent{\NearTable{LEGACY}}
 \end{fallbackbottomregression}
 \makeatletter
-\ifnum\legacycalls=2\else\errmessage{Fallbacks must emit exactly two legacy anchors}\fi
+\ifnum\legacycalls=3\else\errmessage{Fallbacks must emit exactly three legacy anchors}\fi
 \makeatother
 \begin{bottomregression}[float-pos=tp]\label{floating}
   \tpNumber{8}\tpCaption{FLOATCAPTION}\tpContent{FLOATBODY}
 \end{bottomregression}
 \clearpage
+\begin{measuredtopfigure}[float-pos=,subfloat]\label{measured-top}
+  \tpNumber{T}\tpCaption{MTOPCAPTION}
+  \begin{tpSubFloat}
+    \tpNumber{Ta}\tpCaption{MTOPACAPTION}\label{measured-top-a}\tpFig{\fbox{MTOPABODY}}
+  \end{tpSubFloat}
+  \begin{tpSubFloat}
+    \tpNumber{Tb}\tpCaption{MTOPBCAPTION}\label{measured-top-b}\tpFig{\fbox{MTOPBBODY}}
+  \end{tpSubFloat}
+\end{measuredtopfigure}
+\clearpage
+\begin{measuredbottomfigure}[float-pos=,subfloat]\label{measured-bottom}
+  \tpNumber{B}\tpCaption{MBOTCAPTION}
+  \begin{tpSubFloat}
+    \tpNumber{Ba}\tpCaption{MBOTACAPTION}\label{measured-bottom-a}\tpFig{\fbox{MBOTABODY}}
+  \end{tpSubFloat}
+  \begin{tpSubFloat}
+    \tpNumber{Bb}\tpCaption{MBOTBCAPTION}\label{measured-bottom-b}\tpFig{\fbox{MBOTBBODY}}
+  \end{tpSubFloat}
+\end{measuredbottomfigure}
+\makeatletter
+\ifnum\legacycalls=6\else\errmessage{Fallbacks must emit exactly six legacy anchors}\fi
+\makeatother
 \end{document}
