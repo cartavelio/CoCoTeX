@@ -576,6 +576,9 @@ Use \string\tpAddToType{<Type>}{#2}{<code>}\space to alter the #2 container!}
 %   \item[\#1] extension of the list file
 %   \item[\#2] caption type; passed to the first argument of \LaTeX's \lstinline{\contentsline}
 %   \item[\#3] the entry itself; passed to the second argument of \LaTeX's \lstinline{\contentsline}
+%   \item[\#4] the float or sub-float destination, captured independently
+%     of \lstinline{\@currentHref} so deferred sub-float entries retain
+%     their own targets when the parent entry is written
 %   \end{description}
 %    \begin{macrocode}
 \def\tp@flt@addcontentsline#1#2#3#4{%
@@ -656,19 +659,17 @@ Use \string\tpAddToType{<Type>}{#2}{<code>}\space to alter the #2 container!}
 %    \end{macrocode}
 % \end{macro}
 %
-% The next two macros are a re-implementation of
-% \lstinline{hyperref}'s anchor mechanism to make labels work. If no
-% explicit label is given, the mechanism generates one, unique to each
-% (sub)float.
+% The following macros provide destinations for numbered (sub-)floats
+% and write labels only when a RefLabel Component is present.
 % \begin{macro}{\tp@make@anchors} iterates through the (sub-)floats of
-%   a \lstinline{float} Container instance and generates the anchor
-%   (and hidden label, if necessary) for each of them
+%   a \lstinline{float} Container instance and calls
+%   \lstinline{\tp@make@anchor} for each of them.
 %    \begin{macrocode}
 \def\tp@make@anchors{\@tempcnta\z@\tp@iterate{\@tempcnta}{\z@}{\tpSubFloatCnt}{\tp@make@anchor{\the\@tempcnta}}}
 %    \end{macrocode}
 % \end{macro}
 %
-% \begin{macro}{\tp@make@anchors} generates the anchor and label of a
+% \begin{macro}{\tp@make@anchor} generates the anchor and label of a
 %   single (sub-)float. \#1 is the value of the internal sub-float counter.
 %    \begin{macrocode}
 \def\tp@flt@href{\tp@captype.cocotex.\the\tp@int@flt@cnt.\the\tpSubFloatCnt}
@@ -819,6 +820,14 @@ Use \string\tpAddToType{<Type>}{#2}{<code>}\space to alter the #2 container!}
 % \end{macro}
 % \begin{macro}{\tp@flt@compose}
 % This macro prints the entire float object.
+% Metadata must stay with retained rendering: for a nonfloating longtable
+% without a top caption, emission follows its initial page-break decision
+% and precedes its first header. \lstinline{\tp@flt@attach@metadata}
+% inserts emission at that boundary in \lstinline{\LT@start}.
+% The local \lstinline{\tpGobble} override prevents discarded caption
+% measurements from consuming metadata. The list writer has a separate
+% group so its temporary definitions cannot alter content rendering.
+% Regression coverage is in \texttt{lib/install/float-regression.tex}.
 %    \begin{macrocode}
 \def\tp@flt@compose{%
   \bgroup

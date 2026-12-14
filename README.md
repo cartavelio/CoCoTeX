@@ -113,8 +113,9 @@ a CoCoTeX namespace independent of native table and figure counter values.
 Destinations, labels and list writes are composed together and attached to
 rendered material. For nonfloating longtables without a top caption, they
 follow the initial page-break decision and precede the first header. Each label
-and list entry uses its float or subfloat destination. Temporary list-writing
-definitions are scoped separately from content rendering. Caption measurement suppresses metadata emission.
+and list entry uses its float or subfloat destination. For the composition
+invariants, see the source documentation for `\tp@flt@compose` in
+[`src/coco-floats.dtx`](src/coco-floats.dtx).
 Placement and table page-breaking properties remain the responsibility of the
 consuming style.
 
@@ -127,17 +128,10 @@ bash lib/install/check-docstrip.sh
 
 This uses the normal `build.sh` Ruby/DocStrip path twice and checks the exact
 13-file output set, bytes and repeated-generation modes. The digest contract
-in `lib/install/generated.sha256` preserves the installed startup class and
-float correction; its other eleven outputs match the original 0.4.0 runtime
+in [`lib/install/generated.sha256`](lib/install/generated.sha256) pins the
+maintained startup class and source-owned float corrections; its other eleven
+outputs match the original 0.4.0 runtime
 at `transpect/xerif-latex` commit `ed41b568accfed686f30d3e0d83324e59c0235f9`.
-The class retains the previously maintained startup fix. The float digest
-`d38b4122248ed2487d176221d19428e517e84066dfe1ca8f3cc858d134bd8588`
-records the historical installed correction, independently of this generator.
-The current float digest includes the source-owned expansion that binds metadata
-to a longtable after its initial page-break decision; it therefore differs from
-that historical baseline. It also excludes metadata from discarded caption
-measurements and separates CoCoTeX destinations from native counter names.
-The other twelve output digests remain unchanged.
 
 The synthetic source test loads the generated packages and checks PDF links,
 first-page labels and list entries, three 80-row multipage tables, caption sides,
