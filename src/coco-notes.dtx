@@ -21,16 +21,22 @@
 % internal switch for endnotes (\lstinline{\endnotestrue}) or footnotes (\lstinline{\endnotesfalse}, default).
 %    \begin{macrocode}
 \newif\ifendnotes \endnotesfalse
+\newif\ifdualnotes \dualnotesfalse
 \newif\ifendnotelinks \endnotelinksfalse
 %    \end{macrocode}
 % package options:
 % \begin{itemize}
-% \item \lstinline{endnotes} activates endnotes.
+% \item \lstinline{endnotes} activates endnotes (converting \lstinline{\footnote} into \lstinline{\endnote}).
+% \item \lstinline{dualnotes} enables \lstinline{\endnote} and \lstinline{\printnotes} alongside native \lstinline{\footnote} without aliasing \lstinline{\footnote} to \lstinline{\endnote}.
 % \item \lstinline{ennotoc} prevents chapter headings in the Notes
 %   section from creating toc entries.
 % \item \lstinline{resetnotesperchapter} resets foot- and endnotes at
 %   the start of each chapter level heading. If omitted (default)
 %   foot- or endnotes are numbered throughout the whole document
+% \item \lstinline{resetfootnotesperchapter} resets only footnotes at
+%   the start of each chapter level heading.
+% \item \lstinline{resetendnotesperchapter} resets only endnotes at
+%   the start of each chapter level heading.
 % \item \lstinline{endnotesperchapter} implies \lstinline{endnotes}
 %   and allows the output of all collected endnotes at the end of each
 %   chapter. It also sets the note's heading to section level
@@ -38,8 +44,11 @@
 % \end{itemize}
 %    \begin{macrocode}
 \DeclareOption{endnotes}{\global\endnotestrue}
+\DeclareOption{dualnotes}{\global\dualnotestrue}
 \DeclareOption{ennotoc}{\global\let\tp@ennotoc\relax}
 \DeclareOption{resetnotesperchapter}{\global\let\reset@notes@per@chapter\relax}
+\DeclareOption{resetfootnotesperchapter}{\global\let\reset@footnotes@per@chapter\relax}
+\DeclareOption{resetendnotesperchapter}{\global\let\reset@endnotes@per@chapter\relax}
 \DeclareOption{endnoteswithchapters}{\global\endnotestrue\global\let\endnotes@with@chapters\relax}
 \DeclareOption{endnotelinks}{\global\endnotelinkstrue}
 \ProcessOptions
@@ -51,8 +60,11 @@
 % Handling of endnotes:
 %    \begin{macrocode}
 \newif\if@enotesopen
+\newif\if@coco@useendnotes \@coco@useendnotesfalse
+\ifendnotes \@coco@useendnotestrue \fi
+\ifdualnotes \@coco@useendnotestrue \fi
 \AtBeginDocument{\edef\tpfn@parindent{\the\parindent}}
-\ifendnotes
+\if@coco@useendnotes
   \RequirePackage{endnotes}
   \@ifpackageloaded{coco-headings}{\let\tp@useTeXHeading\relax}{}
   % Allow linking endnotes to their respective occurrence in the document.
@@ -68,7 +80,9 @@
       \relax%
     }
   \fi
-  \let\footnote=\endnote
+  \ifendnotes
+    \let\footnote=\endnote
+  \fi
   \def\enotesize{\normalsize}%
   \def\enoteformat{%
     % Create the label right at the start of the endnote text to prevent erroneous pointing to the next page.
@@ -76,6 +90,7 @@
       \phantomsection%
       \label{endnotetext-\currentEndnote}%
     \fi
+    \protected@edef\@currentlabel{\@theenmark}%
     \noindent
     \leavevmode
     \hskip-2em\hb@xt@2em{%
@@ -97,7 +112,12 @@
       \fi
     \fi
     \if@enotesopen
-      \global\c@endnote\z@%
+      \ifdualnotes
+        \ifx\reset@endnotes@per@chapter\relax \global\c@endnote\z@ \fi
+        \ifx\reset@notes@per@chapter\relax \global\c@endnote\z@ \fi
+      \else
+        \global\c@endnote\z@%
+      \fi
       \bgroup
       %\parindent\z@
       \parskip\z@
@@ -138,6 +158,20 @@
   \AtBeginDocument{%
     \tpAddToHook[heading]{before-hook-chapter}{%
       \global\c@footnote\z@
+      \global\c@endnote\z@
+    }%
+  }%
+\fi
+\ifx\reset@footnotes@per@chapter\relax
+  \AtBeginDocument{%
+    \tpAddToHook[heading]{before-hook-chapter}{%
+      \global\c@footnote\z@
+    }%
+  }%
+\fi
+\ifx\reset@endnotes@per@chapter\relax
+  \AtBeginDocument{%
+    \tpAddToHook[heading]{before-hook-chapter}{%
       \global\c@endnote\z@
     }%
   }%
