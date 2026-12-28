@@ -42,8 +42,10 @@ cp "$source_root/lib/ruby/Gemfile" "$source_root"/lib/ruby/*.rb "$scratch/lib/ru
         test "$(stat -c %a "build-one/$output")" = "$(stat -c %a "build-two/$output")"
     done < expected
     # The behavioral test loads these generated packages, never installed substitutes.
-    cp "$source_root/lib/install/float-regression.tex" build-one/
+    cp "$source_root/lib/install/float-regression.tex" "$source_root/lib/install/notes-regression.tex" build-one/
     (cd build-one && pdflatex -no-shell-escape -halt-on-error -interaction=nonstopmode float-regression.tex > float-pass1.stdout)
     (cd build-one && pdflatex -no-shell-escape -halt-on-error -interaction=nonstopmode float-regression.tex > float-pass2.stdout)
     python3 "$source_root/lib/install/check-floats.py" "$scratch/build-one"
+    (cd build-one && pdflatex -no-shell-escape -halt-on-error -interaction=nonstopmode notes-regression.tex > notes-pass1.stdout)
+    (cd build-one && pdflatex -no-shell-escape -halt-on-error -interaction=nonstopmode notes-regression.tex > notes-pass2.stdout)
 )

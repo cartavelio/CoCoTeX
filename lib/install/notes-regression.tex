@@ -1,0 +1,18 @@
+% Synthetic source-owner regression for dual footnote/endnote streams and endnote labels.
+% Dedicated to the public domain under CC0-1.0.
+\documentclass{article}
+\usepackage{hyperref}
+\usepackage[dualnotes]{coco-notes}
+\renewcommand*{\theendnote}{\roman{endnote}}
+\begin{document}
+\section{First section}
+Body one\footnote{\label{fn-first}FOOTNOTEONE} and end\endnote{\label{en-first}ENDNOTEONE}.
+Repeats: FNREFONE=\ref*{fn-first}, ENREFONE=\ref*{en-first}.
+\clearpage
+\section{Second section}
+Body two\footnote{\label{fn-second}FOOTNOTETWO} and end\endnote{\label{en-second}ENDNOTETWO}.
+Repeats: FNREFTWO=\ref*{fn-second}, ENREFTWO=\ref*{en-second}.
+\clearpage
+\section{Collected endnotes}
+\printnotes
+\end{document}
