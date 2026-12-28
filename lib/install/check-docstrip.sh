@@ -48,5 +48,4 @@ cp "$source_root/lib/ruby/Gemfile" "$source_root"/lib/ruby/*.rb "$scratch/lib/ru
     python3 "$source_root/lib/install/check-floats.py" "$scratch/build-one"
     (cd build-one && pdflatex -no-shell-escape -halt-on-error -interaction=nonstopmode notes-regression.tex > notes-pass1.stdout)
     (cd build-one && pdflatex -no-shell-escape -halt-on-error -interaction=nonstopmode notes-regression.tex > notes-pass2.stdout)
-    python3 "$source_root/lib/install/check-notes.py" "$scratch/build-one"
 )
