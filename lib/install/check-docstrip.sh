@@ -42,10 +42,152 @@ cp "$source_root/lib/ruby/Gemfile" "$source_root"/lib/ruby/*.rb "$scratch/lib/ru
         test "$(stat -c %a "build-one/$output")" = "$(stat -c %a "build-two/$output")"
     done < expected
     # The behavioral test loads these generated packages, never installed substitutes.
-    cp "$source_root/lib/install/float-regression.tex" "$source_root/lib/install/notes-regression.tex" build-one/
+    cp "$source_root/lib/install/float-regression.tex" "$source_root/lib/install/notes-regression.tex" \
+        "$source_root/lib/install/table-footnotes-hyperref-regression.tex" \
+        "$source_root/lib/install/table-footnotes-plain-regression.tex" \
+        "$source_root/externals/htmltabs/htmltabs.sty" build-one/
     (cd build-one && pdflatex -no-shell-escape -halt-on-error -interaction=nonstopmode float-regression.tex > float-pass1.stdout)
     (cd build-one && pdflatex -no-shell-escape -halt-on-error -interaction=nonstopmode float-regression.tex > float-pass2.stdout)
     python3 "$source_root/lib/install/check-floats.py" "$scratch/build-one"
     (cd build-one && pdflatex -no-shell-escape -halt-on-error -interaction=nonstopmode notes-regression.tex > notes-pass1.stdout)
     (cd build-one && pdflatex -no-shell-escape -halt-on-error -interaction=nonstopmode notes-regression.tex > notes-pass2.stdout)
+
+    check_table_footnotes_run() {
+        local job=$1
+        local expect_hyperref=$2
+        local dir="$scratch/build-one"
+        if grep -Eq 'destination with the same identifier|ignoring duplicate destination|undefined references|Missing number' "$dir/$job.log"; then
+            echo "Table footnote check failed on $job.log warnings" >&2
+            grep -E 'destination with the same identifier|ignoring duplicate destination|undefined references|Missing number' "$dir/$job.log" >&2
+            return 1
+        fi
+        awk -v expect_hyperref="$expect_hyperref" '
+            function nth_group(s, want,    i, c, depth, idx, start) {
+                depth = 0; idx = 0; start = 0
+                for (i = 1; i <= length(s); i++) {
+                    c = substr(s, i, 1)
+                    if (c == "{") {
+                        if (depth == 0) start = i + 1
+                        depth++
+                    } else if (c == "}") {
+                        depth--
+                        if (depth == 0) {
+                            idx++
+                            if (idx == want) return substr(s, start, i - start)
+                        }
+                    }
+                }
+                return ""
+            }
+            BEGIN {
+                exact["fn:body-pre"] = "1"
+                exact["fn:dec-auto"] = "2"
+                exact["fn:dec-opt"] = "9"
+                exact["fn:dec-mix-a"] = "a"
+                exact["fn:dec-next"] = "3"
+                exact["fn:alpha-low"] = "a"
+                exact["fn:alpha-low-opt"] = "a"
+                exact["fn:alpha-up"] = "A"
+                exact["fn:alpha-up-opt"] = "A"
+                exact["fn:roman-low"] = "i"
+                exact["fn:xftn-i"] = "i"
+                exact["fn:cell-a"] = "a"
+                exact["fn:cell-b"] = "b"
+                exact["fn:rep-1"] = "a"
+                exact["fn:rep-2"] = "a"
+                exact["fn:mp-early"] = "a"
+                exact["fn:mp-late"] = "a"
+                exact["fn:mp-late-b"] = "b"
+                exact["fn:body-post"] = "4"
+                substr_expect["fn:sym-star"] = "textasteriskcentered"
+                substr_expect["fn:sym-dag"] = "textdagger"
+                substr_expect["fn:sym-opt"] = "textdagger"
+                all_count = 0
+                for (k in exact) { required[k] = 1; all_count++ }
+                for (k in substr_expect) { required[k] = 1; all_count++ }
+                unlinked["fn:xftn-i"] = 1
+            }
+            substr($0, 1, 10) == "\\newlabel{" {
+                name = nth_group($0, 1)
+                fields = nth_group($0, 2)
+                mark[name] = nth_group(fields, 1)
+                page[name] = nth_group(fields, 2)
+                href[name] = nth_group(fields, 4)
+            }
+            END {
+                checked = 0
+                linked = 0
+                for (k in required) {
+                    if (!(k in mark)) {
+                        printf("missing label %s\n", k) > "/dev/stderr"
+                        exit 1
+                    }
+                    if (k in exact && mark[k] != exact[k]) {
+                        printf("label %s mark=%s expected=%s\n", k, mark[k], exact[k]) > "/dev/stderr"
+                        exit 1
+                    }
+                    if (k in substr_expect && index(mark[k], substr_expect[k]) == 0) {
+                        printf("label %s mark=%s missing=%s\n", k, mark[k], substr_expect[k]) > "/dev/stderr"
+                        exit 1
+                    }
+                    if (page[k] !~ /^[0-9]+$/ || (page[k] + 0) < 1) {
+                        printf("label %s invalid page=%s\n", k, page[k]) > "/dev/stderr"
+                        exit 1
+                    }
+                    checked++
+                    if (expect_hyperref == 1 && !(k in unlinked)) {
+                        if (href[k] !~ /^Hfootnote\.[0-9]+$/) {
+                            printf("label %s invalid href=%s\n", k, href[k]) > "/dev/stderr"
+                            exit 1
+                        }
+                        if (href[k] in seen_href) {
+                            printf("duplicate href %s for %s and %s\n", href[k], seen_href[href[k]], k) > "/dev/stderr"
+                            exit 1
+                        }
+                        seen_href[href[k]] = k
+                        linked++
+                        print href[k]
+                    }
+                }
+                if (checked != all_count) {
+                    printf("checked=%d expected=%d\n", checked, all_count) > "/dev/stderr"
+                    exit 1
+                }
+                if ((page["fn:mp-late"] + 0) <= (page["fn:mp-early"] + 0)) {
+                    printf("multipage table did not break: early=%s late=%s\n", page["fn:mp-early"], page["fn:mp-late"]) > "/dev/stderr"
+                    exit 1
+                }
+                if ((page["fn:mp-late-b"] + 0) != (page["fn:mp-late"] + 0)) {
+                    printf("late cell notes split pages: late=%s late-b=%s\n", page["fn:mp-late"], page["fn:mp-late-b"]) > "/dev/stderr"
+                    exit 1
+                }
+                if (expect_hyperref == 1 && linked != (all_count - 1)) {
+                    printf("linked=%d expected=%d\n", linked, all_count - 1) > "/dev/stderr"
+                    exit 1
+                }
+            }
+        ' "$dir/$job.aux" > "$dir/$job.hrefs"
+        if [[ $expect_hyperref == 1 ]]; then
+            while IFS= read -r target; do
+                LC_ALL=C grep -aFq "/D ($target)" "$dir/$job.pdf"
+                LC_ALL=C grep -aEq "\(${target//./\\.}\) [0-9]+ 0 R" "$dir/$job.pdf"
+            done < "$dir/$job.hrefs"
+        fi
+    }
+
+    (cd build-one && pdflatex -no-shell-escape -halt-on-error -interaction=nonstopmode table-footnotes-hyperref-regression.tex > table-footnotes-hyperref-pass1.stdout)
+    (cd build-one && pdflatex -no-shell-escape -halt-on-error -interaction=nonstopmode table-footnotes-hyperref-regression.tex > table-footnotes-hyperref-pass2.stdout)
+    check_table_footnotes_run table-footnotes-hyperref-regression 1
+
+    (cd build-one && pdflatex -no-shell-escape -halt-on-error -interaction=nonstopmode -jobname=table-footnotes-hyperref-before '\def\loadhyperrefbefore{1}\input{table-footnotes-hyperref-regression.tex}' > table-footnotes-hyperref-before-pass1.stdout)
+    (cd build-one && pdflatex -no-shell-escape -halt-on-error -interaction=nonstopmode -jobname=table-footnotes-hyperref-before '\def\loadhyperrefbefore{1}\input{table-footnotes-hyperref-regression.tex}' > table-footnotes-hyperref-before-pass2.stdout)
+    check_table_footnotes_run table-footnotes-hyperref-before 1
+
+    (cd build-one && pdflatex -no-shell-escape -halt-on-error -interaction=nonstopmode table-footnotes-plain-regression.tex > table-footnotes-plain-pass1.stdout)
+    (cd build-one && pdflatex -no-shell-escape -halt-on-error -interaction=nonstopmode table-footnotes-plain-regression.tex > table-footnotes-plain-pass2.stdout)
+    check_table_footnotes_run table-footnotes-plain-regression 0
+
+    (cd build-one && pdflatex -no-shell-escape -halt-on-error -interaction=nonstopmode -jobname=table-footnotes-plain-htmltabs-first '\def\loadhtmltabsbefore{1}\input{table-footnotes-plain-regression.tex}' > table-footnotes-plain-htmltabs-first-pass1.stdout)
+    (cd build-one && pdflatex -no-shell-escape -halt-on-error -interaction=nonstopmode -jobname=table-footnotes-plain-htmltabs-first '\def\loadhtmltabsbefore{1}\input{table-footnotes-plain-regression.tex}' > table-footnotes-plain-htmltabs-first-pass2.stdout)
+    check_table_footnotes_run table-footnotes-plain-htmltabs-first 0
 )

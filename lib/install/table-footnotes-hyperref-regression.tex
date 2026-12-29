@@ -1,0 +1,159 @@
+% Synthetic source-owner regression for htmltabs table footnotes with hyperref.
+% Dedicated to the public domain under CC0-1.0.
+\documentclass{article}
+\pdfcompresslevel=0
+\pdfobjcompresslevel=0
+\ifdefined\loadhyperrefbefore
+  \usepackage{hyperref}
+  \usepackage{coco-notes}
+  \usepackage{htmltabs}
+\else
+  \usepackage{coco-notes}
+  \usepackage{hyperref}
+  \usepackage{htmltabs}
+\fi
+\setlength{\textheight}{240pt}
+\setlength{\textwidth}{340pt}
+\makeatletter
+\newcommand{\FinalOnlyFootnoteText}[2]{%
+  \if@ht@final@render\footnotetext[#1]{#2}\fi
+}
+\makeatother
+\begin{document}
+\section{Table footnotes with hyperref}
+Body before table.\footnote{\label{fn:body-pre}BODYPRE}
+
+\begin{htmltab}[width=320pt]
+  \begin{colgroup}
+    \HTcol[width=130pt]
+    \HTcol[width=190pt]
+  \end{colgroup}
+  \begin{thead}
+    \HTtr{\HTth{Case}\HTth{Sample}}
+  \end{thead}
+  \begin{tbody}
+    \HTtr{\HTtd{Decimal auto}\HTtd{Entry\footnote{\label{fn:dec-auto}DECAUTO}}}
+    \HTtr{\HTtd{Decimal explicit}\HTtd{Entry\footnote[9]{\label{fn:dec-opt}DECOPT}}}
+    \HTtr{\HTtd{Decimal mixed alpha}\HTtd{Entry\footnote[a]{\label{fn:dec-mix-a}DECMIXA}}}
+    \HTtr{\HTtd{Decimal next}\HTtd{Entry\footnote{\label{fn:dec-next}DECNEXT}}}
+  \end{tbody}
+\end{htmltab}
+
+\renewcommand{\thefootnote}{\alph{footnote}}
+\setcounter{footnote}{0}
+\begin{htmltab}[width=320pt]
+  \begin{colgroup}
+    \HTcol[width=130pt]
+    \HTcol[width=190pt]
+  \end{colgroup}
+  \begin{tbody}
+    \HTtr{\HTtd{Lower alpha auto}\HTtd{Entry\footnote{\label{fn:alpha-low}ALPHALOW}}}
+    \HTtr{\HTtd{Lower alpha opt}\HTtd{Entry\footnote[a]{\label{fn:alpha-low-opt}ALPHALOWOPT}}}
+  \end{tbody}
+\end{htmltab}
+
+\renewcommand{\thefootnote}{\Alph{footnote}}
+\setcounter{footnote}{0}
+\begin{htmltab}[width=320pt]
+  \begin{colgroup}
+    \HTcol[width=130pt]
+    \HTcol[width=190pt]
+  \end{colgroup}
+  \begin{tbody}
+    \HTtr{\HTtd{Upper alpha auto}\HTtd{Entry\footnote{\label{fn:alpha-up}ALPHAUP}}}
+    \HTtr{\HTtd{Upper alpha opt}\HTtd{Entry\footnote[A]{\label{fn:alpha-up-opt}ALPHAUPOPT}}}
+  \end{tbody}
+\end{htmltab}
+
+\renewcommand{\thefootnote}{\roman{footnote}}
+\setcounter{footnote}{0}
+\begin{htmltab}[width=320pt]
+  \begin{colgroup}
+    \HTcol[width=130pt]
+    \HTcol[width=190pt]
+  \end{colgroup}
+  \begin{tbody}
+    \HTtr{\HTtd{Roman auto}\HTtd{Entry\footnote{\label{fn:roman-low}ROMANLOW}}}
+    \HTtr{\HTtd{Roman xftntext}\HTtd{Entry\FinalOnlyFootnoteText{i}{\label{fn:xftn-i}XFTNI}}}
+  \end{tbody}
+\end{htmltab}
+
+\renewcommand{\thefootnote}{\fnsymbol{footnote}}
+\setcounter{footnote}{0}
+\begin{htmltab}[width=320pt]
+  \begin{colgroup}
+    \HTcol[width=130pt]
+    \HTcol[width=190pt]
+  \end{colgroup}
+  \begin{tbody}
+    \HTtr{\HTtd{Symbol star}\HTtd{Entry\footnote{\label{fn:sym-star}SYMSTAR}}}
+    \HTtr{\HTtd{Symbol dagger}\HTtd{Entry\footnote{\label{fn:sym-dag}SYMDAG}}}
+    \HTtr{\HTtd{Symbol explicit}\HTtd{Entry\footnote[\textdagger]{\label{fn:sym-opt}SYMOPT}}}
+  \end{tbody}
+\end{htmltab}
+
+\renewcommand{\thefootnote}{\alph{footnote}}
+\setcounter{footnote}{0}
+\begin{htmltab}[width=320pt]
+  \begin{colgroup}
+    \HTcol[width=130pt]
+    \HTcol[width=190pt]
+  \end{colgroup}
+  \begin{tbody}
+    \HTtr{\HTtd{Two auto in cell}\HTtd{First\footnote{\label{fn:cell-a}CELLA} and second\footnote{\label{fn:cell-b}CELLB}}}
+    \HTtr{\HTtd{Repeated in cell}\HTtd{First\footnote[a]{\label{fn:rep-1}REPONE} and second\footnote[a]{\label{fn:rep-2}REPTWO}}}
+  \end{tbody}
+\end{htmltab}
+
+\clearpage
+Multipage table:\par
+\renewcommand{\thefootnote}{\alph{footnote}}
+\setcounter{footnote}{0}
+\begin{htmltab}[width=320pt,style=break-table:true]
+  \begin{colgroup}
+    \HTcol[width=100pt]
+    \HTcol[width=220pt]
+  \end{colgroup}
+  \begin{thead}
+    \HTtr{\HTth{Row}\HTth{Details}}
+  \end{thead}
+  \begin{tbody}
+    \HTtr{\HTtd{Row 01}\HTtd{Multipage filler row 01}}
+    \HTtr{\HTtd{Row 02}\HTtd{Early multipage note\footnote{\label{fn:mp-early}MPEARLY}}}
+    \HTtr{\HTtd{Row 03}\HTtd{Multipage filler row 03}}
+    \HTtr{\HTtd{Row 04}\HTtd{Multipage filler row 04}}
+    \HTtr{\HTtd{Row 05}\HTtd{Multipage filler row 05}}
+    \HTtr{\HTtd{Row 06}\HTtd{Multipage filler row 06}}
+    \HTtr{\HTtd{Row 07}\HTtd{Multipage filler row 07}}
+    \HTtr{\HTtd{Row 08}\HTtd{Multipage filler row 08}}
+    \HTtr{\HTtd{Row 09}\HTtd{Multipage filler row 09}}
+    \HTtr{\HTtd{Row 10}\HTtd{Multipage filler row 10}}
+    \HTtr{\HTtd{Row 11}\HTtd{Multipage filler row 11}}
+    \HTtr{\HTtd{Row 12}\HTtd{Multipage filler row 12}}
+    \HTtr{\HTtd{Row 13}\HTtd{Multipage filler row 13}}
+    \HTtr{\HTtd{Row 14}\HTtd{Multipage filler row 14}}
+    \HTtr{\HTtd{Row 15}\HTtd{Multipage filler row 15}}
+    \HTtr{\HTtd{Row 16}\HTtd{Multipage filler row 16}}
+    \HTtr{\HTtd{Row 17}\HTtd{Multipage filler row 17}}
+    \HTtr{\HTtd{Row 18}\HTtd{Multipage filler row 18}}
+    \HTtr{\HTtd{Row 19}\HTtd{Multipage filler row 19}}
+    \HTtr{\HTtd{Row 20}\HTtd{Multipage filler row 20}}
+    \HTtr{\HTtd{Row 21}\HTtd{Multipage filler row 21}}
+    \HTtr{\HTtd{Row 22}\HTtd{Late repeated note\footnote[a]{\label{fn:mp-late}MPLATE} and auto\footnote{\label{fn:mp-late-b}MPLATEB}}}
+    \HTtr{\HTtd{Row 23}\HTtd{Multipage filler row 23}}
+    \HTtr{\HTtd{Row 24}\HTtd{Multipage filler row 24}}
+  \end{tbody}
+\end{htmltab}
+
+\clearpage
+\renewcommand{\thefootnote}{\arabic{footnote}}
+\setcounter{footnote}{3}
+Body after table.\footnote{\label{fn:body-post}BODYPOST}
+
+References:
+\ref{fn:body-pre}, \ref{fn:dec-auto}, \ref{fn:dec-opt}, \ref{fn:dec-mix-a}, \ref{fn:dec-next},
+\ref{fn:alpha-low}, \ref{fn:alpha-low-opt}, \ref{fn:alpha-up}, \ref{fn:alpha-up-opt},
+\ref{fn:roman-low}, \ref{fn:xftn-i}, \ref{fn:sym-star}, \ref{fn:sym-dag},
+\ref{fn:sym-opt}, \ref{fn:cell-a}, \ref{fn:cell-b}, \ref{fn:rep-1}, \ref{fn:rep-2},
+\ref{fn:mp-early}, \ref{fn:mp-late}, \ref{fn:mp-late-b}, \ref{fn:body-post}.
+\end{document}
