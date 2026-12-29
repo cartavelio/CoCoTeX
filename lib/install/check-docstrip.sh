@@ -8,8 +8,23 @@ if [[ -n ${COCOTEX_TEST_OUTPUT:-} ]]; then
     scratch=$(realpath "$COCOTEX_TEST_OUTPUT")
 else
     scratch=$(mktemp -d)
-    trap 'rm -rf "$scratch"' EXIT
 fi
+
+# TeX output goes to files, so show the end of the newest log when a run fails.
+finish() {
+    local status=$?
+    local log
+    if [[ $status != 0 ]]; then
+        log=$(ls -t "$scratch"/build-one/*.log 2>/dev/null | head -n 1) || true
+        if [[ -n $log ]]; then
+            echo "Check failed. End of the newest TeX log, ${log##*/}:" >&2
+            tail -n 60 "$log" >&2
+        fi
+    fi
+    if [[ -z ${COCOTEX_TEST_OUTPUT:-} ]]; then rm -rf "$scratch"; fi
+    exit "$status"
+}
+trap finish EXIT
 
 cp -R "$source_root/build.sh" "$source_root/VERSION" "$source_root/src" "$scratch/"
 mkdir -p "$scratch/lib/ruby"

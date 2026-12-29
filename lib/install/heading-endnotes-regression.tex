@@ -3,7 +3,8 @@
 % Define \withendnotes to test the endnotes option, where \footnote is an endnote.
 \documentclass[twoside]{article}
 \usepackage{xkeyval}
-\usepackage{hyperref}
+% As in cocotex.cls: linked contents lines stop the run with older LaTeX releases.
+\usepackage[linktoc=none]{hyperref}
 \newif\ifarticle
 \newif\ifmonograph \monographtrue
 \usepackage{coco-headings}
