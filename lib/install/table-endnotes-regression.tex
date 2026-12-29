@@ -1,0 +1,113 @@
+% Synthetic source-owner regression for endnotes in htmltabs tables.
+% Dedicated to the public domain under CC0-1.0.
+% Define \withhyperref to load hyperref, \withendnotelinks to link endnotes.
+\documentclass{article}
+\pdfcompresslevel=0
+\pdfobjcompresslevel=0
+\ifdefined\withhyperref\usepackage{hyperref}\fi
+\ifdefined\withendnotelinks\PassOptionsToPackage{endnotelinks}{coco-notes}\fi
+\usepackage[dualnotes]{coco-notes}
+\usepackage{htmltabs}
+\setlength{\textheight}{240pt}
+\setlength{\textwidth}{340pt}
+\makeatletter
+% Log every typeset mark with its pass and cell. Trials must show the final numbers.
+\let\originalmakeenmark\makeenmark
+\def\makeenmark{%
+  \if@ht@in@table
+    \immediate\write-1{ENMARK:\if@ht@final@render final\else trial\fi
+      :\the\ht@curtab-\ht@thecell:\@theenmark}%
+  \fi
+  \originalmakeenmark}
+\makeatother
+% Linked endnotes label every mark, so these two uses would repeat labels.
+\ifdefined\withendnotelinks
+  \newcommand\RepeatedMark[1]{}
+  \newcommand\HeadStyle{;repeat-head:false}
+\else
+  \newcommand\RepeatedMark[1]{\endnotemark[#1]}
+  \newcommand\HeadStyle{}
+\fi
+\newcommand\FixedColumns{%
+  \begin{colgroup}
+    \HTcol[width=130pt]
+    \HTcol[width=190pt]
+  \end{colgroup}}
+\begin{document}
+\section{Endnotes in tables}
+Body before tables.\endnote{\label{en:pre}PRE}
+
+\begin{htmltab}[width=320pt]
+  \FixedColumns
+  \begin{tbody}
+    \HTtr{\HTtd{One}\HTtd{Entry\endnote{\label{en:one}ONE}}}
+    \HTtr{\HTtd{Two in cell}\HTtd{First\endnote{\label{en:two-a}TWOA} and second\endnote{\label{en:two-b}TWOB}}}
+    \HTtr{\HTtd{Mixed}\HTtd{End\endnote{\label{en:mix-a}MIXA}, foot\footnote{\label{fn:mix}MIXFOOT} and end\endnote{\label{en:mix-b}MIXB}}}
+    \HTtr{\HTtd{Repeated}\HTtd{Entry\endnote{\label{en:rep}REP}}}
+    \HTtr{\HTtd{Repeated}\HTtd{Again\RepeatedMark{7}, \ref{en:rep} and \ref{en:rep}}}
+  \end{tbody}
+\end{htmltab}
+
+\clearpage
+% The numbers reach two digits in columns with natural width.
+\begin{htmltab}
+  \begin{tbody}
+    \HTtr{\HTtd{Two words\endnote{\label{en:auto-a}AUTOA}}\HTtd{a}}
+    \HTtr{\HTtd{\textbf{Two\endnote{\label{en:auto-b}AUTOB}} words\endnote{\label{en:auto-c}AUTOC}}\HTtd{b}}
+    \HTtr{\HTtd{Two words\endnote{\label{en:auto-d}AUTOD}}\HTtd{c}}
+  \end{tbody}
+\end{htmltab}
+
+\begin{htmltab}[width=320pt]
+  \FixedColumns
+  \begin{tbody}
+    \HTtr{\HTtd{Nested}\HTtd{Outer\endnote{\label{en:nest-out}NESTOUT}
+      \begin{tabular}{ll}
+        Inner\endnote{\label{en:nest-a}NESTA} & inner\endnote{\label{en:nest-b}NESTB}
+      \end{tabular}}}
+    \HTtr{\HTtd[style=transform:rotate(90deg)]{Turned\endnote{\label{en:rot}ROTATED}}\HTtd{Rotated}}
+    \HTtr{\HTtd{Mark and text}\HTtd{Entry\endnotemark{}\endnotetext{\label{en:split}SPLIT}}}
+  \end{tbody}
+\end{htmltab}
+
+\clearpage
+\begin{htmltab}[width=320pt,style=break-table:true\HeadStyle]
+  \FixedColumns
+  \begin{thead}
+    \HTtr{\HTth{Row\endnote{\label{en:head}HEAD}}\HTth{Details}}
+  \end{thead}
+  \begin{tbody}
+    \HTtr{\HTtd{Row 01}\HTtd{Filler}}
+    \HTtr{\HTtd{Row 02}\HTtd{\label{row:early}Early\endnote{\label{en:early}EARLY}}}
+    \HTtr{\HTtd{Row 03}\HTtd{Filler}}
+    \HTtr{\HTtd{Row 04}\HTtd{Filler}}
+    \HTtr{\HTtd{Row 05}\HTtd{Filler}}
+    \HTtr{\HTtd{Row 06}\HTtd{Filler}}
+    \HTtr{\HTtd{Row 07}\HTtd{Filler}}
+    \HTtr{\HTtd{Row 08}\HTtd{Filler}}
+    \HTtr{\HTtd{Row 09}\HTtd{Filler}}
+    \HTtr{\HTtd{Row 10}\HTtd{Filler}}
+    \HTtr{\HTtd{Row 11}\HTtd{Filler}}
+    \HTtr{\HTtd{Row 12}\HTtd{Filler}}
+    \HTtr{\HTtd{Row 13}\HTtd{Filler}}
+    \HTtr{\HTtd{Row 14}\HTtd{Filler}}
+    \HTtr{\HTtd{Row 15}\HTtd{Filler}}
+    \HTtr{\HTtd{Row 16}\HTtd{Filler}}
+    \HTtr{\HTtd{Row 17}\HTtd{Filler}}
+    \HTtr{\HTtd{Row 18}\HTtd{Filler}}
+    \HTtr{\HTtd{Row 19}\HTtd{Filler}}
+    \HTtr{\HTtd{Row 20}\HTtd{Filler}}
+    \HTtr{\HTtd{Row 21}\HTtd{Filler}}
+    \HTtr{\HTtd{Row 22}\HTtd{\label{row:late}Late\endnote{\label{en:late}LATE}}}
+    \HTtr{\HTtd{Row 23}\HTtd{Filler}}
+    \HTtr{\HTtd{Row 24}\HTtd{Filler}}
+  \end{tbody}
+\end{htmltab}
+
+\clearpage
+Body after tables.\endnote{\label{en:post}POST}
+
+References: \ref{en:pre}, \ref{en:one}, \ref{en:two-b}, \ref{fn:mix}, \ref{en:head}, \ref{en:late}, \ref{en:post}.
+\clearpage
+\printnotes
+\end{document}

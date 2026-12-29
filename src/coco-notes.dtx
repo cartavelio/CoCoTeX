@@ -367,6 +367,82 @@
   }{}%
 }
 %    \end{macrocode}
+% \lstinline{htmltabs} typesets every cell and caption in discarded
+% boxes to find its size before the final rendering. It replaces
+% \lstinline{\footnote} during these trials, but not the endnote
+% commands, so each trial would advance the endnote counter and write
+% to the \lstinline{*.ent} file. The replacements below only typeset
+% the mark. They are local to the trial, so they also cover tables that
+% are nested in the measured cell. The commands are protected because
+% rotated cells are measured from expanded contents.
+%
+% A cell may be measured several times. To reserve the right width, each
+% trial shows the numbers that the final rendering will print: the first
+% trial of a cell continues after the preceding cells and stores its
+% start value for the later ones. The registers are only used for
+% trials; \lstinline{\c@endnote} keeps its value.
+%    \begin{macrocode}
+\newcount\tp@ht@trial@num
+\newcount\tp@ht@trial@last
+\def\tp@ht@trial@tab{-1}
+\let\tp@ht@trial@cell\relax
+\protected\def\tp@ht@trial@restart{\global\tp@ht@trial@num\m@ne}
+\def\tp@ht@trial@start{%
+  \ifnum\ht@curtab=\tp@ht@trial@tab\relax\else
+    \xdef\tp@ht@trial@tab{\the\ht@curtab}%
+    \global\tp@ht@trial@last\c@endnote
+  \fi
+  \edef\tp@ht@trial@key{tp@ht@trial@\the\ht@curtab-\ht@thecell}%
+  \@ifundefined{\tp@ht@trial@key}{%
+    \expandafter\xdef\csname\tp@ht@trial@key\endcsname{\the\tp@ht@trial@last}%
+  }{}%
+  \global\tp@ht@trial@num\csname\tp@ht@trial@key\endcsname\relax
+}
+\def\tp@ht@trial@enmark[#1]{%
+  \begingroup
+    \c@endnote=#1\relax
+    \protected@edef\@theenmark{\theendnote}%
+    \leavevmode
+    \ifhmode\edef\@x@sf{\the\spacefactor}\nobreak\fi
+    \makeenmark
+    \ifhmode\spacefactor\@x@sf\fi
+  \endgroup
+}
+\def\tp@ht@trial@stepmark{%
+  \ifnum\tp@ht@trial@num<\z@\tp@ht@trial@start\fi
+  \global\advance\tp@ht@trial@num\@ne
+  \ifnum\tp@ht@trial@num>\tp@ht@trial@last
+    \global\tp@ht@trial@last\tp@ht@trial@num
+  \fi
+  \tp@ht@trial@enmark[\tp@ht@trial@num]%
+}
+\def\tp@ht@trial@xendnote[#1]{\tp@ht@trial@enmark[#1]\@gobble}
+\long\def\tp@ht@trial@xendnotetext[#1]#2{}
+\protected\def\tp@ht@trial@endnote{%
+  \@ifnextchar[\tp@ht@trial@xendnote{\tp@ht@trial@stepmark\@gobble}}
+\protected\def\tp@ht@trial@endnotemark{%
+  \@ifnextchar[\tp@ht@trial@enmark\tp@ht@trial@stepmark}
+\protected\def\tp@ht@trial@endnotetext{%
+  \@ifnextchar[\tp@ht@trial@xendnotetext\@gobble}
+\def\tp@ht@trial@endnotes{%
+  \let\endnote\tp@ht@trial@endnote
+  \let\endnotemark\tp@ht@trial@endnotemark
+  \let\endnotetext\tp@ht@trial@endnotetext
+  \tp@ht@trial@restart
+  \ifx\tp@ht@trial@cell\relax
+    \let\tp@ht@trial@cell\CellContent
+    \def\CellContent{\tp@ht@trial@restart\tp@ht@trial@cell}%
+  \fi
+}
+\if@coco@useendnotes
+  \AtBeginDocument{%
+    \@ifpackageloaded{htmltabs}{%
+      \g@addto@macro\ht@protect@fragile{\tp@ht@trial@endnotes}%
+      \g@addto@macro\ht@calc@savenotes{\tp@ht@trial@endnotes}%
+    }{}%
+  }
+\fi
+%    \end{macrocode}
 %    \begin{macrocode}[gobble=1]
 %</endnotes>
 %    \end{macrocode}
