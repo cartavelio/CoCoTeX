@@ -260,6 +260,113 @@
   \fi%
 }
 %    \end{macrocode}
+% Adjust \lstinline{htmltabs} table-footnote deferral when \lstinline{htmltabs}
+% is loaded so displayed footnote labels remain decoupled from numeric
+% counters, fragile marks are not prematurely expanded, and each deferred
+% footnote keeps its own \lstinline{hyperref} destination when active.
+%    \begin{macrocode}
+\def\tp@ht@set@fnmark#1{%
+  \begingroup
+    \ifblank{#1}{%
+      \unrestored@protected@xdef\@thefnmark{}%
+    }{%
+      \sbox\z@{\@tempcnta0#1\relax}%
+      \ifdim\wd\z@>0\p@\relax
+        \unrestored@protected@xdef\@thefnmark{#1}%
+      \else
+        \csname c@\@mpfn\endcsname #1\relax
+        \unrestored@protected@xdef\@thefnmark{\thempfn}%
+      \fi
+    }%
+  \endgroup
+}
+\def\tp@ht@xfootnote[#1]{%
+  \tp@ht@set@fnmark{#1}%
+  \@footnotemark\@footnotetext
+}
+\long\def\tp@ht@append@ftn#1#2#3{%
+  \global\HT@ftn\expandafter{\the\HT@ftn\tp@ht@spew@footnotetext{#1}{#2}{#3}}%
+}
+\def\tp@ht@if@hyperfootnotes{%
+  \ifx\H@@footnotetext\@undefined
+    \expandafter\@secondoftwo
+  \else
+    \ifx\Hy@footnote@currentHref\@undefined
+      \expandafter\expandafter\expandafter\@secondoftwo
+    \else
+      \expandafter\expandafter\expandafter\tp@ht@if@hyperfootnotes@i
+    \fi
+  \fi
+}
+\let\tp@ht@if@hyperfootnotes@i\@secondoftwo
+\long\def\tp@ht@ftntext#1{%
+  \begingroup
+    \ifx\@thefnmark\@undefined
+      \protected@edef\tp@ht@mark{\thempfn}%
+    \else
+      \let\tp@ht@mark\@thefnmark
+    \fi
+    \tp@ht@if@hyperfootnotes
+      {\let\tp@ht@href\Hy@footnote@currentHref}%
+      {\let\tp@ht@href\@empty}%
+    \expandafter\expandafter\expandafter\tp@ht@append@ftn
+      \expandafter\expandafter\expandafter{\expandafter\tp@ht@mark\expandafter}%
+      \expandafter{\tp@ht@href}{#1}%
+  \endgroup
+}
+\long\def\tp@ht@xftntext[#1]#2{%
+  \begingroup
+    \tp@ht@set@fnmark{#1}%
+    \expandafter\tp@ht@append@ftn\expandafter{\@thefnmark}{}{#2}%
+  \endgroup
+}
+\long\def\tp@ht@spew@footnotetext#1#2#3{%
+  \begingroup
+    \def\@thefnmark{#1}%
+    \if\relax\detokenize{#2}\relax
+      \ifx\H@@footnotetext\@undefined
+        \@footnotetext{#3}%
+      \else
+        \H@@footnotetext{#3}%
+      \fi
+    \else
+      \def\Hy@footnote@currentHref{#2}%
+      \def\@currentHref{#2}%
+      \@footnotetext{#3}%
+    \fi
+  \endgroup
+}
+\AtBeginDocument{%
+  \@ifpackageloaded{htmltabs}{%
+    \@ifpackageloaded{hyperref}{%
+      \def\tp@ht@if@hyperfootnotes@i{%
+        \ifHy@hyperfootnotes
+          \expandafter\@firstoftwo
+        \else
+          \expandafter\@secondoftwo
+        \fi
+      }%
+    }{%
+      \let\tp@ht@if@hyperfootnotes@i\@secondoftwo
+    }%
+    \let\HT@ftntext\tp@ht@ftntext
+    \let\HT@xftntext\tp@ht@xftntext
+    \def\ht@savenotes{%
+      \let\ht@hy@safe@footnote\relax
+      \if@savingnotes\else
+        \let\@footnotetext\HT@ftntext
+        \let\@xfootnotenext\HT@xftntext
+        \let\@xfootnote\tp@ht@xfootnote
+      \fi
+    }%
+    \ifx\AddToHook\@undefined
+      \AfterEndPreamble{\let\ht@hy@safe@footnote\relax}%
+    \else
+      \AddToHook{begindocument/end}{\let\ht@hy@safe@footnote\relax}%
+    \fi
+  }{}%
+}
+%    \end{macrocode}
 %    \begin{macrocode}[gobble=1]
 %</endnotes>
 %    \end{macrocode}
