@@ -443,6 +443,57 @@
   }
 \fi
 %    \end{macrocode}
+% \lstinline{coco-common} calls \lstinline{\tp@gobble@endnotes} in
+% \lstinline{\tpGobble}. It covers both uses of that macro:
+% \begin{itemize}
+% \item While a caption is measured in a discarded box, the endnote
+%   commands only typeset the mark. The numbers continue after the last
+%   printed endnote, so the box has the size of the final rendering.
+% \item In text that is written to a content list, a running title or a
+%   bookmark, the endnotes are dropped. These replacements must be
+%   expandable. \lstinline{\endnotemark} cannot look for its optional
+%   argument there and leaves \lstinline{\tp@en@nomark} in the text.
+% \end{itemize}
+% With the option \lstinline{endnotes}, \lstinline{\footnote} is an
+% endnote and is treated in the same way.
+%    \begin{macrocode}
+\newcount\tp@en@trial@num
+\def\tp@en@trial@stepmark{%
+  \global\advance\tp@en@trial@num\@ne
+  \tp@ht@trial@enmark[\tp@en@trial@num]%
+}
+\protected\def\tp@en@trial@endnote{%
+  \@ifnextchar[\tp@ht@trial@xendnote{\tp@en@trial@stepmark\@gobble}}
+\protected\def\tp@en@trial@endnotemark{%
+  \@ifnextchar[\tp@ht@trial@enmark\tp@en@trial@stepmark}
+\def\tp@en@drop#1#{\@gobble}
+\protected\def\tp@en@nomark{\@ifnextchar[\tp@en@nomark@i\relax}
+\def\tp@en@nomark@i[#1]{}
+\def\tp@en@if@typeset{%
+  \ifx\protect\@typeset@protect
+    \expandafter\@firstoftwo
+  \else
+    \expandafter\@secondoftwo
+  \fi
+}
+\def\tp@en@gobble@endnote{%
+  \tp@en@if@typeset\tp@en@trial@endnote\tp@en@drop}
+\def\tp@en@gobble@endnotemark{%
+  \tp@en@if@typeset\tp@en@trial@endnotemark\tp@en@nomark}
+\def\tp@en@gobble@endnotetext{%
+  \tp@en@if@typeset\tp@ht@trial@endnotetext\tp@en@drop}
+\if@coco@useendnotes
+  \def\tp@gobble@endnotes{%
+    \global\tp@en@trial@num\c@endnote
+    \let\endnote\tp@en@gobble@endnote
+    \let\endnotemark\tp@en@gobble@endnotemark
+    \let\endnotetext\tp@en@gobble@endnotetext
+    \ifendnotes
+      \let\footnote\endnote
+    \fi
+  }
+\fi
+%    \end{macrocode}
 %    \begin{macrocode}[gobble=1]
 %</endnotes>
 %    \end{macrocode}

@@ -43,6 +43,7 @@ cp "$source_root/lib/ruby/Gemfile" "$source_root"/lib/ruby/*.rb "$scratch/lib/ru
     done < expected
     # The behavioral test loads these generated packages, never installed substitutes.
     cp "$source_root/lib/install/float-regression.tex" "$source_root/lib/install/notes-regression.tex" \
+        "$source_root/lib/install/heading-endnotes-regression.tex" \
         "$source_root/lib/install/table-endnotes-regression.tex" \
         "$source_root/lib/install/table-footnotes-hyperref-regression.tex" \
         "$source_root/lib/install/table-footnotes-plain-regression.tex" \
@@ -267,4 +268,64 @@ cp "$source_root/lib/ruby/Gemfile" "$source_root"/lib/ruby/*.rb "$scratch/lib/ru
     run_table_endnotes table-endnotes-plain 0 ''
     run_table_endnotes table-endnotes-hyperref 0 '\def\withhyperref{1}'
     run_table_endnotes table-endnotes-links 1 '\def\withhyperref{1}\def\withendnotelinks{1}'
+
+    check_heading_endnotes_run() {
+        local job=$1
+        local dir="$scratch/build-one"
+        if grep -E 'multiply.defined|undefined references' "$dir/$job.log" >&2; then
+            echo "Heading endnote check failed on $job.log warnings" >&2
+            return 1
+        fi
+        # Each endnote is written once, in reading order. SUBTITLE has an explicit number.
+        awk '
+            sub(/.*\\@doanenote/, "") { number = $0; gsub(/[^0-9]/, "", number) }
+            match($0, /[A-Z][A-Z][A-Z]+$/) { print number, substr($0, RSTART) }
+        ' "$dir/$job.ent" > "$dir/$job.endnotes"
+        printf '%s\n' '1 PRE' '2 HEAD' '8 SUBTITLE' '3 SPLIT' '4 TOP' '5 TWO' '6 LIST' '7 BOTTOM' \
+            '8 MAIN' '9 CHILD' '10 TABLE' '11 POST' > "$dir/$job.endnotes-expected"
+        diff "$dir/$job.endnotes-expected" "$dir/$job.endnotes" >&2
+        # Contents lists and running titles keep the text and drop the notes.
+        cat "$dir/$job.toc" "$dir/$job.lof" "$dir/$job.lot" > "$dir/$job.lists"
+        grep -E '^(RUNNING|BOOK):' "$dir/$job.log" >> "$dir/$job.lists"
+        if grep -E 'note|label|UNPRINTED' "$dir/$job.lists" >&2; then
+            echo "Endnotes left in the lists or running titles of $job" >&2
+            return 1
+        fi
+        local text
+        for text in 'TocTitle.*PLAINHEAD' 'TocSubtitle.*SUBHEAD' 'TocTitle.*MARKHEAD' 'ListofCaption.*TOPCAP two' \
+            'ListofCaption.*OVERRIDE' 'ListofCaption.*BOTTOMCAP' 'ListofCaption.*MAINCAP' 'ListofCaption.*SUBCAP' \
+            'ListofCaption.*TABLECAP' '^RUNNING:PLAINHEAD$' '^RUNNING:MARKHEAD' '^BOOK:BOOKTITLE:BOOKTITLE$'; do
+            grep -Eq -- "$text" "$dir/$job.lists" || { echo "$job lacks $text" >&2; return 1; }
+        done
+        # Captions are measured with the numbers that they print.
+        sed -n 's/^ENMARK:trial://p' "$dir/$job.log" | sort -nu | paste -sd' ' > "$dir/$job.trials"
+        echo '4 5 6 7 8 9 10' | diff - "$dir/$job.trials" >&2
+        awk '
+            /^\\newlabel\{(en|fig|tab):/ { split($0, part, /[{}]+/); mark[part[2]] = part[3] }
+            END {
+                count = split("en:pre=1 en:head=2 en:sub=8 en:split=3 en:top=4 en:two=5 en:list=6 en:bottom=7 " \
+                    "en:main=8 en:child=9 en:table=10 en:post=11 fig:top=1 fig:list=2 fig:bottom=3 fig:sub=4 tab:top=1", want, " ")
+                for (i = 1; i <= count; i++) {
+                    split(want[i], pair, "=")
+                    if (mark[pair[1]] != pair[2]) {
+                        printf("label %s mark=%s expected=%s\n", pair[1], mark[pair[1]], pair[2]) > "/dev/stderr"
+                        failed = 1
+                    }
+                }
+                exit failed
+            }
+        ' "$dir/$job.aux"
+    }
+
+    run_heading_endnotes() {
+        local job=$1
+        local definitions=$2
+        local pass
+        for pass in 1 2 3; do
+            (cd build-one && pdflatex -no-shell-escape -halt-on-error -interaction=nonstopmode -jobname="$job" "$definitions\\input{heading-endnotes-regression.tex}" > "$job-pass$pass.stdout")
+        done
+        check_heading_endnotes_run "$job"
+    }
+    run_heading_endnotes heading-endnotes-dualnotes ''
+    run_heading_endnotes heading-endnotes-endnotes '\def\withendnotes{1}'
 )
