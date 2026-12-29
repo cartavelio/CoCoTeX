@@ -43,6 +43,7 @@ cp "$source_root/lib/ruby/Gemfile" "$source_root"/lib/ruby/*.rb "$scratch/lib/ru
     done < expected
     # The behavioral test loads these generated packages, never installed substitutes.
     cp "$source_root/lib/install/float-regression.tex" "$source_root/lib/install/notes-regression.tex" \
+        "$source_root/lib/install/table-endnotes-regression.tex" \
         "$source_root/lib/install/table-footnotes-hyperref-regression.tex" \
         "$source_root/lib/install/table-footnotes-plain-regression.tex" \
         "$source_root/externals/htmltabs/htmltabs.sty" build-one/
@@ -190,4 +191,80 @@ cp "$source_root/lib/ruby/Gemfile" "$source_root"/lib/ruby/*.rb "$scratch/lib/ru
     (cd build-one && pdflatex -no-shell-escape -halt-on-error -interaction=nonstopmode -jobname=table-footnotes-plain-htmltabs-first '\def\loadhtmltabsbefore{1}\input{table-footnotes-plain-regression.tex}' > table-footnotes-plain-htmltabs-first-pass1.stdout)
     (cd build-one && pdflatex -no-shell-escape -halt-on-error -interaction=nonstopmode -jobname=table-footnotes-plain-htmltabs-first '\def\loadhtmltabsbefore{1}\input{table-footnotes-plain-regression.tex}' > table-footnotes-plain-htmltabs-first-pass2.stdout)
     check_table_footnotes_run table-footnotes-plain-htmltabs-first 0
+
+    check_table_endnotes_run() {
+        local job=$1
+        local links=$2
+        local dir="$scratch/build-one"
+        local problems='destination with the same identifier|multiply.defined|undefined references'
+        if grep -E "$problems" "$dir/$job.log" >&2; then
+            echo "Table endnote check failed on $job.log warnings" >&2
+            return 1
+        fi
+        # Each endnote is written once, in reading order. A repeated header adds none.
+        awk '
+            sub(/.*\\@doanenote/, "") { number = $0; gsub(/[^0-9]/, "", number) }
+            match($0, /[A-Z][A-Z][A-Z]+$/) { print number, substr($0, RSTART) }
+        ' "$dir/$job.ent" > "$dir/$job.endnotes"
+        printf '%s\n' PRE ONE TWOA TWOB MIXA MIXB REP AUTOA AUTOB AUTOC AUTOD NESTOUT NESTA NESTB \
+            ROTATED SPLIT HEAD EARLY LATE POST | awk '{print NR, $1}' > "$dir/$job.endnotes-expected"
+        diff "$dir/$job.endnotes-expected" "$dir/$job.endnotes" >&2
+        # Every trial of a cell shows the numbers of its final rendering.
+        awk -F: '
+            $1 == "ENMARK" && $2 == "trial" { trial[$3] = trial[$3] " " $4 }
+            $1 == "ENMARK" && $2 == "final" { final[$3] = final[$3] " " $4 }
+            END {
+                for (cell in final) {
+                    cells++
+                    rest = trial[cell]
+                    while (rest != "" && index(rest " ", final[cell] " ") == 1)
+                        rest = substr(rest, length(final[cell]) + 1)
+                    if (trial[cell] == "" || rest != "") {
+                        printf("cell %s trial=%s final=%s\n", cell, trial[cell], final[cell]) > "/dev/stderr"
+                        failed = 1
+                    }
+                }
+                exit (failed || cells < 13)
+            }
+        ' "$dir/$job.log"
+        awk -v links="$links" '
+            /^\\newlabel\{(en|fn|row):/ {
+                split($0, part, /[{}]+/)
+                mark[part[2]] = part[3]
+                page[part[2]] = part[4]
+            }
+            /^\\newlabel\{endnote-[0-9]+\}/ { marks++ }
+            /^\\newlabel\{endnotetext-[0-9]+\}/ { texts++ }
+            END {
+                count = split("pre one two-a two-b mix-a mix-b rep auto-a auto-b auto-c auto-d " \
+                    "nest-out nest-a nest-b rot split head early late post", name, " ")
+                for (i = 1; i <= count; i++)
+                    if (mark["en:" name[i]] != i) {
+                        printf("label en:%s mark=%s expected=%d\n", name[i], mark["en:" name[i]], i) > "/dev/stderr"
+                        failed = 1
+                    }
+                if (mark["fn:mix"] != "1") { print "footnote mark changed" > "/dev/stderr"; failed = 1 }
+                if (page["row:late"] + 0 <= page["row:early"] + 0) { print "table did not break" > "/dev/stderr"; failed = 1 }
+                if (links == 1 && (marks != count || texts != count)) {
+                    printf("endnote links: marks=%d texts=%d\n", marks, texts) > "/dev/stderr"
+                    failed = 1
+                }
+                exit failed
+            }
+        ' "$dir/$job.aux"
+    }
+
+    run_table_endnotes() {
+        local job=$1
+        local links=$2
+        local definitions=$3
+        local pass
+        for pass in 1 2 3; do
+            (cd build-one && pdflatex -no-shell-escape -halt-on-error -interaction=nonstopmode -jobname="$job" "$definitions\\input{table-endnotes-regression.tex}" > "$job-pass$pass.stdout")
+        done
+        check_table_endnotes_run "$job" "$links"
+    }
+    run_table_endnotes table-endnotes-plain 0 ''
+    run_table_endnotes table-endnotes-hyperref 0 '\def\withhyperref{1}'
+    run_table_endnotes table-endnotes-links 1 '\def\withhyperref{1}\def\withendnotelinks{1}'
 )
