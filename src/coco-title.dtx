@@ -189,13 +189,18 @@
 % \end{macro}
 % \subsection{Processing of the Document's Title}
 % \begin{macro}{\tp@title@process@bkt} processes the document's main title
+%   for the PDF metadata and the running titles. Endnotes are dropped
+%   there; they are only printed with the title itself.
 %    \begin{macrocode}
 \def\tp@title@process@bkt{%
   \let\tpBreak\space
-  \protected@xdef\@title{\tpUseProperty{doc-book-title}}%
+  \begingroup
+    \csname tp@gobble@endnotes\endcsname
+    \protected@xdef\@title{\tpUseProperty{doc-book-title}}%
+    \protected@edef\tp@run@book@title{\tpUseProperty{run-book-title}}%
+    \expandafter\gdef\expandafter\tpRunBookTitle\expandafter{\tp@run@book@title}%
+  \endgroup
   \tp@write@pdf@meta{pdftitle}{Title}{\@title}%
-  \protected@edef\tp@run@book@title{\tpUseProperty{run-book-title}}%
-  \expandafter\gdef\expandafter\tpRunBookTitle\expandafter{\tp@run@book@title}%
 }
 %    \end{macrocode}
 % \end{macro}

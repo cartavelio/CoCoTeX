@@ -1,0 +1,88 @@
+% Synthetic source-owner regression for endnotes in headings, titles and float captions.
+% Dedicated to the public domain under CC0-1.0.
+% Define \withendnotes to test the endnotes option, where \footnote is an endnote.
+\documentclass[twoside]{article}
+\usepackage{xkeyval}
+% As in cocotex.cls: linked contents lines stop the run with older LaTeX releases.
+\usepackage[linktoc=none]{hyperref}
+\newif\ifarticle
+\newif\ifmonograph \monographtrue
+\usepackage{coco-headings}
+\usepackage{coco-floats}
+\usepackage{coco-title}
+\ifdefined\withendnotes
+  \usepackage[endnotes]{coco-notes}
+  \newcommand\Note{\footnote}
+\else
+  \usepackage[dualnotes]{coco-notes}
+  \newcommand\Note{\endnote}
+\fi
+\setlength{\textheight}{300pt}
+\setlength{\textwidth}{340pt}
+\pagestyle{headings}
+\tpDeclareHeading{1}{section}{}
+\tpDeclareFloat[tpFigure]{bottomfigure}{figure}{lof}{%
+  \tpSetProperty{caption-top}{}%
+  \tpSetProperty{caption-bottom}{\tpUseComp{Caption}}%
+}
+\makeatletter
+% Log the running titles and every typeset mark with its pass.
+\def\sectionmark#1{\immediate\write-1{RUNNING:\detokenize{#1}}\markboth{#1}{#1}}
+\let\originalgobble\tpGobble
+\def\tpGobble{\originalgobble\def\markpass{trial}}
+\def\markpass{final}
+\let\originalmakeenmark\makeenmark
+\def\makeenmark{\immediate\write-1{ENMARK:\markpass:\@theenmark}\originalmakeenmark}
+\makeatother
+\begin{tpMeta}
+  \tpTitle{BOOKTITLE\Note{\label{en:title}UNPRINTED}}
+\end{tpMeta}
+\begin{document}
+\makeatletter
+\immediate\write-1{BOOK:\detokenize\expandafter{\@title}:\detokenize\expandafter{\tpRunBookTitle}}
+\makeatother
+\tableofcontents
+\listoffigures
+\listoftables
+\clearpage
+Body before.\Note{\label{en:pre}PRE}
+
+\begin{heading}{section}
+  \tpTitle{PLAINHEAD\Note{\label{en:head}HEAD}}
+  \tpSubtitle{SUBHEAD\Note[8]{\label{en:sub}SUBTITLE}}
+\end{heading}
+Text.
+
+\begin{heading}{section}
+  \tpTitle{MARKHEAD\endnotemark}
+\end{heading}
+\endnotetext{\label{en:split}SPLIT}%
+Text.
+
+\begin{tpFigure}[float-pos=]\label{fig:top}
+  \tpCaption{TOPCAP\Note{\label{en:top}TOP} two\Note{\label{en:two}TWO}}\tpFig{\fbox{BODY}}
+\end{tpFigure}
+\begin{tpFigure}[float-pos=]\label{fig:list}
+  \tpCaption{LISTCAP\Note{\label{en:list}LIST}}\tpListofCaption{OVERRIDE}\tpFig{\fbox{BODY}}
+\end{tpFigure}
+\begin{bottomfigure}[float-pos=]\label{fig:bottom}
+  \tpCaption{BOTTOMCAP\Note{\label{en:bottom}BOTTOM}}\tpFig{\fbox{BODY}}
+\end{bottomfigure}
+\begin{tpFigure}[float-pos=,subfloat]\label{fig:sub}
+  \tpCaption{MAINCAP\Note{\label{en:main}MAIN}}
+  \begin{tpSubFloat}
+    \tpCaption{SUBCAP\Note{\label{en:child}CHILD}}\tpFig{\fbox{BODY}}
+  \end{tpSubFloat}
+\end{tpFigure}
+\clearpage
+\begin{tpTable}[float-pos=]\label{tab:top}
+  \tpCaption{TABLECAP\Note{\label{en:table}TABLE}}
+  \tpContent{\begin{tabular}{l}CELL\end{tabular}}
+\end{tpTable}
+Body after.\Note{\label{en:post}POST}
+
+References: \ref{en:head}, \ref{en:top}, \ref{en:post}, \ref{fig:top}, \ref{fig:list}, \ref{fig:bottom}, \ref{fig:sub}, \ref{tab:top}.
+\clearpage
+\pagestyle{empty}
+\printnotes
+\end{document}
